@@ -8,7 +8,7 @@
     <title>@yield('title', 'NR Fitness') | NR Fitness</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon-rounded.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
@@ -17,7 +17,7 @@
     @stack('styles')
 </head>
 
-<body class="user-app d-flex flex-column min-vh-100 {{ auth()->check() && auth()->user()->dark_mode ? 'dark-mode' : '' }}">
+<body class="user-app d-flex flex-column min-vh-100 {{ auth()->check() && auth()->user()->dark_mode ? 'dark-mode' : '' }} {{ request()->routeIs('membership.*') ? 'membership-screen' : '' }}">
     @include('layouts.navbar')
 
     <main class="user-main flex-fill">
@@ -29,7 +29,7 @@
             <div class="row align-items-center gy-3">
                 <div class="col-md-6">
                     <div class="footer-brand">NR FITNESS</div>
-                    <small>Track your progress. Build your strongest self.</small>
+                    <small>Track your activity. Build your strongest self.</small>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <div class="d-flex flex-wrap justify-content-md-end gap-3">

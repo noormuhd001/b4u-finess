@@ -88,7 +88,7 @@
                     @elseif ($userData->hasActiveMembership())
                         Your last visit: {{ $userData->lastAttendance?->checked_in_at->format('M d, Y') ?? 'No visits yet' }}.
                     @else
-                        Confirm your membership payment to unlock workouts, progress, and attendance.
+                        Confirm your membership payment to unlock workouts, activity, and attendance.
                     @endif
                 </span>
             </div>
@@ -170,9 +170,9 @@
                         @else
                             <div class="py-5 text-center">
                                 <span class="today-stat-icon mx-auto mb-3"><i class="bi bi-graph-up"></i></span>
-                                <h3 class="h6">Your progress takes shape here</h3>
+                                <h3 class="h6">Your activity takes shape here</h3>
                                 <p class="text-muted small">Log your first check-in to start seeing your trend.</p>
-                                <a href="{{ route('progress.index') }}" class="btn btn-primary">Log your first check-in</a>
+                                <a href="{{ route('progress.index') }}" class="btn btn-primary">Log your first activity</a>
                             </div>
                         @endif
                     </div>

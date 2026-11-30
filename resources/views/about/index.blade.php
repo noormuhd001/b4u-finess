@@ -39,7 +39,7 @@
         <section class="text-center mb-4">
             <h2>Here for your next step</h2>
             <p class="text-muted">Build a routine, find your pace, and keep moving forward.</p>
-            <a href="{{ route('progress.index') }}" class="btn btn-primary mt-2">Log your progress</a>
+            <a href="{{ route('progress.index') }}" class="btn btn-primary mt-2">Log activity</a>
         </section>
     </div>
 @endsection

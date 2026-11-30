@@ -21,7 +21,7 @@ body.user-app {
     min-height: 100vh;
     background: var(--fitness-paper);
     color: var(--fitness-ink);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
     line-height: 1.6;
 }
@@ -33,7 +33,7 @@ body.user-app {
 .user-app h5,
 .user-app h6 {
     color: var(--fitness-ink);
-    font-family: 'Oxanium', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-weight: 750;
     letter-spacing: -.025em;
 }
@@ -78,7 +78,7 @@ body.user-app {
 
 .navbar-brand span {
     color: #fff;
-    font: 800 16px 'Oxanium', sans-serif;
+    font: 800 16px 'Inter', sans-serif;
     letter-spacing: .08em;
 }
 
@@ -832,6 +832,30 @@ body.user-app {
     padding: clamp(22px, 4vw, 38px);
 }
 
+.profile-completion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: 760px;
+    padding: 18px 22px;
+    margin: 0 auto 18px;
+    border: 1px solid var(--fitness-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(32, 33, 36, .05);
+}
+
+.profile-completion-copy { flex: 1; min-width: 0; }
+.profile-completion-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-completion h2 { margin: 0; color: var(--fitness-ink); font-size: 16px; }
+.profile-completion-title-row strong { color: var(--fitness-green); font-size: 20px; }
+.profile-completion p { margin: 4px 0 10px; color: var(--fitness-muted); font-size: 12px; }
+.profile-completion small { display: block; margin-top: 7px; color: var(--fitness-muted); font-size: 11px; }
+.profile-completion-count { color: var(--fitness-muted); font-size: 12px; white-space: nowrap; }
+.profile-completion-track { height: 8px; overflow: hidden; border-radius: 99px; background: #f0e8e9; }
+.profile-completion-track span { display: block; height: 100%; border-radius: inherit; background: var(--fitness-green); transition: width .25s ease; }
+
 .password-change-card {
     margin-top: 24px;
 }
@@ -885,6 +909,14 @@ body.user-app {
     font-size: 16px;
 }
 
+.user-app .profile-card .bi {
+    color: var(--fitness-green);
+}
+
+.user-app .profile-card .btn-save .bi {
+    color: #fff;
+}
+
 .profile-form-actions {
     margin-top: 1rem;
 }
@@ -932,7 +964,7 @@ body.user-app {
 
 .user-footer .footer-brand {
     color: #fff;
-    font: 800 12px 'Oxanium', sans-serif;
+    font: 800 12px 'Inter', sans-serif;
     letter-spacing: .1em;
 }
 
@@ -1072,6 +1104,9 @@ body.dark-mode.user-app {
     .profile-info {
         grid-template-columns: 1fr;
     }
+
+    .profile-completion { align-items: flex-start; flex-direction: column; gap: 8px; }
+    .profile-completion-copy { width: 100%; }
 
     .workout-card-image {
         height: 155px;
@@ -1919,7 +1954,7 @@ body.dark-mode.user-app {
     align-items: baseline;
     gap: 6px;
     color: #25232a;
-    font-family: 'Oxanium', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
     line-height: 1.3;
 }
@@ -2368,25 +2403,505 @@ body.dark-mode.user-app {
     }
 
     .member-renew-banner {
-        align-items: flex-start;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        align-items: start;
         padding: 12px;
     }
 
     .member-renew-copy {
-        flex-basis: calc(100% - 62px);
+        min-width: 0;
     }
 
     .member-renew-button {
+        grid-column: 1 / -1;
         width: 100%;
-        margin-left: 60px;
+        margin: 0;
     }
 
     .member-history-card {
         padding: 11px 10px 0;
     }
 
+    .member-history-card .table-responsive {
+        margin: 0 -10px;
+        padding: 0 10px;
+        -webkit-overflow-scrolling: touch;
+    }
+
     .member-history-table {
         min-width: 740px;
     }
+
+    .member-history-heading {
+        align-items: flex-start;
+    }
+
+    .member-history-heading h2 {
+        font-size: 14px;
+    }
+
+    .member-history-heading > span {
+        font-size: 9px;
+    }
+}
+
+.user-app.membership-screen:not(.dark-mode) {
+    --fitness-ink: #202124;
+    --fitness-muted: #66686f;
+    --fitness-line: #e8e8ec;
+    --fitness-paper: #f7f7f9;
+    --fitness-white: #fff;
+    --fitness-green: #c8102e;
+    --fitness-green-soft: #fcebed;
+    --fitness-lime: #fcebed;
+    --fitness-shadow: 0 2px 10px rgba(32, 33, 36, .045);
+}
+
+.membership-screen .navbar-custom {
+    background: #c8102e;
+}
+
+.membership-screen .member-showcase {
+    border-color: #e8e8ec;
+    background: #fff;
+    background-image: none;
+    box-shadow: 0 2px 10px rgba(32, 33, 36, .045);
+    color: #202124;
+}
+
+.membership-screen .member-showcase-icon {
+    border-color: #f2d2d8;
+    background: #fcebed;
+    color: #c8102e;
+}
+
+.membership-screen .member-showcase-eyebrow,
+.membership-screen .member-showcase p,
+.membership-screen .member-showcase-valid-label,
+.membership-screen .member-showcase-payment {
+    color: #66686f;
+}
+
+.membership-screen .member-showcase h2,
+.membership-screen .member-showcase-validity > strong {
+    color: #202124;
+}
+
+.membership-screen .member-showcase-validity {
+    border-color: #e8e8ec;
+}
+
+.membership-screen .member-showcase-status {
+    background: #e9f5ed;
+    color: #216b3d;
+}
+
+.membership-screen .member-showcase-status i {
+    color: #48a568;
+}
+
+.membership-screen .member-showcase-status.is-pending {
+    background: #fff5df;
+    color: #805b13;
+}
+
+.membership-screen .member-showcase-status.is-expired {
+    background: #fcebed;
+    color: #a50e27;
+}
+
+.member-showcase-payment {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.membership-screen .member-stat-card,
+.membership-screen .member-features-card,
+.membership-screen .member-history-card {
+    border-color: #e8e8ec;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(32, 33, 36, .045);
+}
+
+.membership-screen .member-stat-icon,
+.membership-screen .member-history-type,
+.membership-screen .member-history-empty > i {
+    background: #fcebed;
+    color: #c8102e;
+}
+
+.membership-screen .member-stat-price strong span {
+    color: #c8102e;
+}
+
+.membership-screen .member-renew-banner {
+    border: 1px solid #f3d4da;
+    background: #fcebed;
+}
+
+.membership-screen .member-renew-icon {
+    background: #f7dce1;
+    color: #c8102e;
+}
+
+.membership-screen .member-renew-button {
+    background: #c8102e;
+}
+
+.membership-screen .member-renew-button:hover {
+    background: #a80d26;
+}
+
+.membership-screen .member-history-table thead th {
+    background: #f7f7f9;
+}
+
+.membership-screen .member-history-type {
+    background: #fcebed;
+    color: #a80d26;
+}
+
+.member-history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    margin: 0 0 11px;
+    padding: 11px;
+    border: 1px solid #e8e8ec;
+    border-radius: 9px;
+    background: #fbfbfc;
+}
+
+.member-history-filters > div {
+    display: grid;
+    gap: 3px;
+}
+
+.member-history-filters label {
+    color: #66686f;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.member-history-filters input {
+    min-height: 34px;
+    padding: 5px 8px;
+    border: 1px solid #e1e1e6;
+    border-radius: 6px;
+    background: #fff;
+    color: #202124;
+    font: 12px 'Inter', sans-serif;
+}
+
+.member-history-filters button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #c8102e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.member-history-filters > a {
+    padding: 5px 2px;
+    color: #5b5d63;
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: underline;
+}
+
+.member-filter-error {
+    flex-basis: 100%;
+    color: #a80d26;
+    font-size: 11px;
+}
+
+.dark-mode.user-app.membership-screen {
+    --fitness-ink: #f7edf0;
+    --fitness-muted: #c6aeb4;
+    --fitness-line: #583840;
+    --fitness-paper: #24171b;
+    --fitness-white: #301e23;
+    --fitness-green: #e34b62;
+    --fitness-green-soft: #49262f;
+    --fitness-lime: #49262f;
+    --fitness-shadow: 0 3px 12px rgba(0, 0, 0, .18);
+}
+
+.dark-mode.user-app.membership-screen .member-showcase,
+.dark-mode.user-app.membership-screen .member-stat-card,
+.dark-mode.user-app.membership-screen .member-features-card,
+.dark-mode.user-app.membership-screen .member-history-card,
+.dark-mode.user-app.membership-screen .member-history-filters {
+    border-color: var(--fitness-line);
+    background: #301e23;
+    color: var(--fitness-ink);
+}
+
+.dark-mode.user-app.membership-screen .member-showcase h2,
+.dark-mode.user-app.membership-screen .member-showcase-validity > strong,
+.dark-mode.user-app.membership-screen .member-stat-card strong,
+.dark-mode.user-app.membership-screen .member-feature-items span,
+.dark-mode.user-app.membership-screen .member-history-table,
+.dark-mode.user-app.membership-screen .member-history-table td {
+    color: var(--fitness-ink);
+}
+
+.dark-mode.user-app.membership-screen .member-showcase-validity {
+    border-color: var(--fitness-line);
+}
+
+.dark-mode.user-app.membership-screen .member-history-filters input {
+    border-color: var(--fitness-line);
+    background: #35232a;
+    color: var(--fitness-ink);
+}
+
+.dark-mode.user-app.membership-screen .member-history-filters label,
+.dark-mode.user-app.membership-screen .member-showcase-eyebrow,
+.dark-mode.user-app.membership-screen .member-showcase p,
+.dark-mode.user-app.membership-screen .member-showcase-valid-label,
+.dark-mode.user-app.membership-screen .member-showcase-payment {
+    color: var(--fitness-muted);
+}
+
+@media (max-width: 575.98px) {
+    .member-history-filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .member-history-filters button {
+        width: 100%;
+    }
+
+    .member-filter-error {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Refined member dark theme: neutral surfaces with the existing NR Fitness red accent. */
+body.dark-mode.user-app {
+    color-scheme: dark;
+    --fitness-ink: #f3f4f6;
+    --fitness-muted: #a6adbb;
+    --fitness-line: #303744;
+    --fitness-paper: #101318;
+    --fitness-white: #191e26;
+    --fitness-green: #ef455d;
+    --fitness-green-soft: #382129;
+    --fitness-lime: #572631;
+    --fitness-shadow: 0 14px 38px rgba(0, 0, 0, .24);
+    background: var(--fitness-paper);
+    color: var(--fitness-ink);
+}
+
+.dark-mode.user-app .user-main { background: var(--fitness-paper); }
+.dark-mode.user-app .container { color: var(--fitness-ink); }
+.dark-mode.user-app .text-muted,
+.dark-mode.user-app small.text-muted { color: var(--fitness-muted) !important; }
+.dark-mode.user-app a:not(.btn):not(.nav-link):not(.navbar-brand) { color: #ff7183; }
+.dark-mode.user-app a:not(.btn):not(.nav-link):not(.navbar-brand):hover { color: #ffa1ad; }
+
+.dark-mode.user-app .card,
+.dark-mode.user-app .profile-card,
+.dark-mode.user-app .settings-card,
+.dark-mode.user-app .workout-card,
+.dark-mode.user-app .dashboard-panel,
+.dark-mode.user-app .membership-card,
+.dark-mode.user-app .membership-plan-card,
+.dark-mode.user-app .profile-completion {
+    border-color: var(--fitness-line);
+    background: var(--fitness-white);
+    color: var(--fitness-ink);
+    box-shadow: var(--fitness-shadow);
+}
+
+.dark-mode.user-app .card h1,
+.dark-mode.user-app .card h2,
+.dark-mode.user-app .card h3,
+.dark-mode.user-app .card h4,
+.dark-mode.user-app .card h5,
+.dark-mode.user-app .card h6,
+.dark-mode.user-app .user-page-heading h1,
+.dark-mode.user-app .profile-card h2,
+.dark-mode.user-app .settings-card h2,
+.dark-mode.user-app .profile-completion h2 { color: var(--fitness-ink); }
+
+.dark-mode.user-app .profile-completion-title-row strong,
+.dark-mode.user-app .profile-completion-count { color: var(--fitness-muted); }
+.dark-mode.user-app .profile-completion-track { background: #303744; }
+.dark-mode.user-app .profile-completion-track span { background: var(--fitness-green); }
+.dark-mode.user-app .profile-info p,
+.dark-mode.user-app .workout-item,
+.dark-mode.user-app .badge-tile,
+.dark-mode.user-app .membership-fact,
+.dark-mode.user-app .membership-price-summary,
+.dark-mode.user-app .membership-request-total { border-color: var(--fitness-line); background: #202630; color: var(--fitness-ink); }
+
+.dark-mode.user-app .form-control,
+.dark-mode.user-app .form-select,
+.dark-mode.user-app input,
+.dark-mode.user-app textarea,
+.dark-mode.user-app select {
+    border-color: #3a4351;
+    background-color: #171c24;
+    color: var(--fitness-ink);
+}
+.dark-mode.user-app .form-control::placeholder,
+.dark-mode.user-app input::placeholder,
+.dark-mode.user-app textarea::placeholder { color: #8791a1; opacity: 1; }
+.dark-mode.user-app .form-control:focus,
+.dark-mode.user-app .form-select:focus,
+.dark-mode.user-app input:focus,
+.dark-mode.user-app textarea:focus,
+.dark-mode.user-app select:focus { border-color: #ef455d; box-shadow: 0 0 0 .2rem rgba(239, 69, 93, .18); }
+.dark-mode.user-app option { background: #191e26; color: var(--fitness-ink); }
+.dark-mode.user-app .form-check-input { border-color: #596273; background-color: #252c37; }
+.dark-mode.user-app .form-check-input:checked { border-color: #c6283d; background-color: #c6283d; }
+
+.dark-mode.user-app .table,
+.dark-mode.user-app .table > :not(caption) > * > *,
+.dark-mode.user-app .progress-table,
+.dark-mode.user-app .custom-table,
+.dark-mode.user-app .list-group-item {
+    border-color: var(--fitness-line);
+    background-color: var(--fitness-white);
+    color: var(--fitness-ink);
+}
+.dark-mode.user-app .table thead th,
+.dark-mode.user-app .progress-table th,
+.dark-mode.user-app .custom-table th { background: #222833; color: #c5cbd5; }
+.dark-mode.user-app .table-hover > tbody > tr:hover > *,
+.dark-mode.user-app .progress-table tbody tr:hover { background: #222833; color: var(--fitness-ink); }
+.dark-mode.user-app .table-responsive { border-color: var(--fitness-line); }
+
+.dark-mode.user-app .dropdown-menu,
+.dark-mode.user-app .modal-content,
+.dark-mode.user-app .popover,
+.dark-mode.user-app .tooltip-inner,
+.dark-mode.user-app .select2-container--bootstrap-5 .select2-selection,
+.dark-mode.user-app .select2-dropdown {
+    border-color: var(--fitness-line);
+    background: #191e26;
+    color: var(--fitness-ink);
+    box-shadow: var(--fitness-shadow);
+}
+.dark-mode.user-app .dropdown-item,
+.dark-mode.user-app .modal-title,
+.dark-mode.user-app .modal-body,
+.dark-mode.user-app .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered,
+.dark-mode.user-app .select2-results__option { color: var(--fitness-ink); }
+.dark-mode.user-app .dropdown-item:hover,
+.dark-mode.user-app .select2-results__option--highlighted { background: #29232b; color: #ff7183; }
+.dark-mode.user-app .modal-header,
+.dark-mode.user-app .modal-footer { border-color: var(--fitness-line); }
+.dark-mode.user-app .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+.dark-mode.user-app .btn-primary {
+    border-color: #c6283d;
+    background: #c6283d;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(198, 40, 61, .22);
+}
+.dark-mode.user-app .btn-primary:hover,
+.dark-mode.user-app .btn-primary:focus { border-color: #e03b52; background: #e03b52; color: #fff; }
+.dark-mode.user-app .btn-outline-secondary,
+.dark-mode.user-app .btn-secondary,
+.dark-mode.user-app .btn-cancel { border-color: #414a58; background: #252c37; color: #e8ebf0; }
+.dark-mode.user-app .btn-outline-secondary:hover,
+.dark-mode.user-app .btn-secondary:hover,
+.dark-mode.user-app .btn-cancel:hover { border-color: #687386; background: #303846; color: #fff; }
+.dark-mode.user-app .alert-success { border-color: #285f49; background: #173b2f; color: #bdebd3; }
+.dark-mode.user-app .alert-danger { border-color: #71313d; background: #421f28; color: #ffd0d6; }
+.dark-mode.user-app .alert-warning { border-color: #715528; background: #3e3219; color: #f8dda1; }
+.dark-mode.user-app .alert-info { border-color: #2d5865; background: #1b3540; color: #c3e9f2; }
+.dark-mode.user-app .pagination .page-link { border-color: var(--fitness-line); background: var(--fitness-white); color: #ff7183; }
+.dark-mode.user-app .pagination .active .page-link { border-color: #c6283d; background: #c6283d; color: #fff; }
+.dark-mode.user-app .pagination .disabled .page-link { color: #737d8c; }
+
+.dark-mode.user-app .dashboard-hero { border-color: #343c49; background: radial-gradient(ellipse at 85% 0%, rgba(198, 40, 61, .2), transparent 45%), linear-gradient(135deg, #202630, #171b22 70%); color: var(--fitness-ink); }
+.dark-mode.user-app .dashboard-hero h1,
+.dark-mode.user-app .dashboard-hero p { color: var(--fitness-ink); }
+.dark-mode.user-app .dashboard-hero p { color: #bdc4ce; }
+.dark-mode.user-app .dashboard-membership {
+    border-color: #3a4351;
+    background: linear-gradient(135deg, #202630, #1a1f27);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+.dark-mode.user-app .dashboard-membership > i { color: #ff7183; }
+.dark-mode.user-app .dashboard-membership strong { color: #f3f4f6; }
+.dark-mode.user-app .dashboard-membership small,
+.dark-mode.user-app .dashboard-membership .dashboard-membership-dates { color: #b3bbc7; }
+.dark-mode.user-app .dashboard-payment-status.is-received { background: #203a31; color: #9ee0bd; }
+.dark-mode.user-app .dashboard-payment-status.is-pending { background: #40351f; color: #f4d68c; }
+.dark-mode.user-app .dashboard-hero .btn-outline-light {
+    border-color: #566071;
+    background: #252c37;
+    color: #f3f4f6;
+}
+.dark-mode.user-app .dashboard-hero .btn-outline-light:hover {
+    border-color: #ef455d;
+    background: #382129;
+    color: #ff9aa7;
+}
+.dark-mode.user-app .attendance-dashboard-card {
+    border-color: #303744;
+    background: linear-gradient(120deg, #191e26, #1d232d);
+    color: #f3f4f6;
+    box-shadow: var(--fitness-shadow);
+}
+.dark-mode.user-app .attendance-dashboard-copy strong { color: #f3f4f6; }
+.dark-mode.user-app .attendance-dashboard-copy > span { color: #b3bbc7; }
+.dark-mode.user-app .attendance-dashboard-icon { background: #382129; color: #ff7183; }
+.dark-mode.user-app #weightChart { color: #a6adbb; }
+.dark-mode.user-app .navbar-custom { box-shadow: 0 8px 24px rgba(0, 0, 0, .28); }
+.dark-mode.user-app .navbar-custom .nav-link.active { background: rgba(255, 255, 255, .2); }
+.dark-mode.user-app .user-footer { border-top: 1px solid #303744; background: #0b0e12; }
+
+.dark-mode.user-app.membership-screen {
+    --fitness-ink: #f3f4f6;
+    --fitness-muted: #a6adbb;
+    --fitness-line: #303744;
+    --fitness-paper: #101318;
+    --fitness-white: #191e26;
+    --fitness-green: #ef455d;
+    --fitness-green-soft: #382129;
+    --fitness-lime: #572631;
+}
+.dark-mode.user-app.membership-screen .member-showcase,
+.dark-mode.user-app.membership-screen .member-stat-card,
+.dark-mode.user-app.membership-screen .member-features-card,
+.dark-mode.user-app.membership-screen .member-history-card,
+.dark-mode.user-app.membership-screen .member-history-filters {
+    border-color: var(--fitness-line);
+    background: var(--fitness-white);
+    color: var(--fitness-ink);
+    box-shadow: var(--fitness-shadow);
+}
+.dark-mode.user-app.membership-screen .member-history-filters input { border-color: #3a4351; background: #171c24; color: var(--fitness-ink); }
+.dark-mode.user-app.membership-screen .member-history-table thead th { background: #222833; color: #c5cbd5; }
+.dark-mode.user-app.membership-screen .member-history-table tbody tr:hover { background: #222833; }
+.dark-mode.user-app.membership-screen .member-renew-banner { border-color: #60313a; background: linear-gradient(105deg, #382129, #24212a); }
+.dark-mode.user-app.membership-screen .member-renew-copy p,
+.dark-mode.user-app.membership-screen .member-showcase-eyebrow,
+.dark-mode.user-app.membership-screen .member-showcase p,
+.dark-mode.user-app.membership-screen .member-showcase-valid-label,
+.dark-mode.user-app.membership-screen .member-showcase-payment { color: var(--fitness-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .dark-mode.user-app,
+    .dark-mode.user-app .card,
+    .dark-mode.user-app .profile-card,
+    .dark-mode.user-app .settings-card,
+    .dark-mode.user-app .dropdown-menu { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
 }

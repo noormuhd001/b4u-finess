@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Workout history')
+@section('title', 'Activity history')
 
 @section('content')
     <div class="container">
         <div class="user-page-heading">
-            <div><h1>Your workout history</h1><p>Every session is a step forward. Review your check-ins and training days.</p></div>
-            <a href="{{ route('progress.index') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Log progress</a>
+            <div><h1>Activity history</h1><p>Review your workout sessions, check-ins, and training days.</p></div>
+            <a href="{{ route('progress.index') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Log activity</a>
         </div>
 
         @if ($progressList->isEmpty())
@@ -14,7 +14,7 @@
                 <div class="card-body py-5 text-center">
                     <span class="today-stat-icon mx-auto mb-3"><i class="bi bi-clock-history"></i></span>
                     <h2 class="h5">Your history starts with one session</h2>
-                    <p class="text-muted mb-3">Log a workout and your progress will be saved here.</p>
+                    <p class="text-muted mb-3">Log a workout and it will appear in your activity history.</p>
                     <a href="{{ route('progress.index') }}" class="btn btn-primary">Log your first workout</a>
                 </div>
             </section>
@@ -22,7 +22,7 @@
             <section class="card">
                 <div class="card-body p-4">
                     <div class="dashboard-panel-title">
-                        <div><h2>Progress entries</h2><p>{{ $progressList->count() }} {{ \Illuminate\Support\Str::plural('session', $progressList->count()) }} recorded</p></div>
+                        <div><h2>Activity entries</h2><p>{{ $progressList->count() }} {{ \Illuminate\Support\Str::plural('session', $progressList->count()) }} recorded</p></div>
                     </div>
 
                     <div class="row g-3 align-items-end mb-3">

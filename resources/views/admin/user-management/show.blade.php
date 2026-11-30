@@ -7,11 +7,11 @@
     <div class="page-heading">
         <div>
             <h1>{{ $user->name }}</h1>
-            <p>Account details and progress history for this user.</p>
+            <p>Account details and activity history for this user.</p>
         </div>
         <div class="page-heading-actions">
             @if ($user->id !== Auth::id())
-                <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their progress, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
+                <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their activity records, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-danger" type="submit"><i class="bi bi-trash"></i> Delete user</button>
@@ -227,7 +227,7 @@
     <section class="admin-card">
         <div class="admin-card-header">
             <div>
-                <h2>Progress history</h2>
+                <h2>Activity history</h2>
                 <p>{{ number_format($progress->total()) }} workout check-ins recorded for {{ $user->name }}.</p>
             </div>
         </div>
@@ -244,7 +244,7 @@
                             <td>
                                 <div class="table-actions justify-content-end">
                                     <button class="icon-action" type="button" title="View workout sets" aria-label="View workout sets for {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="collapse" data-bs-target="#userProgressLogs{{ $entry->id }}" aria-expanded="false"><i class="bi bi-list-ul"></i></button>
-                                    <button class="icon-action" type="button" title="Edit progress" aria-label="Edit progress from {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="modal" data-bs-target="#editUserProgress{{ $entry->id }}"><i class="bi bi-pencil"></i></button>
+                                    <button class="icon-action" type="button" title="Edit activity" aria-label="Edit activity from {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="modal" data-bs-target="#editUserProgress{{ $entry->id }}"><i class="bi bi-pencil"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -279,7 +279,7 @@
                         </tr>
 
                     @empty
-                        <tr><td colspan="5" class="table-empty"><i class="bi bi-clipboard2-pulse"></i>No progress records are available for this user.</td></tr>
+                        <tr><td colspan="5" class="table-empty"><i class="bi bi-clipboard2-pulse"></i>No activity records are available for this user.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -293,12 +293,12 @@
                 <form class="modal-content" method="POST" action="{{ route('admin.progress.update', $entry->id) }}">
                     @csrf
                     @method('PUT')
-                    <div class="modal-header"><div><h2 class="modal-title" id="editUserProgressTitle{{ $entry->id }}">Edit progress record</h2><p class="text-secondary small mb-0 mt-1">{{ $user->name }} · #{{ $entry->id }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                    <div class="modal-header"><div><h2 class="modal-title" id="editUserProgressTitle{{ $entry->id }}">Edit activity record</h2><p class="text-secondary small mb-0 mt-1">{{ $user->name }} · #{{ $entry->id }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                     <div class="modal-body">
                         <div class="mb-3"><label class="admin-form-label" for="progress-weight{{ $entry->id }}">Current weight (kg)</label><input class="form-control admin-form-control" id="progress-weight{{ $entry->id }}" name="current_weight" type="number" step="0.1" min="0" value="{{ $entry->current_weight }}" required></div>
                         <div class="mb-3"><label class="admin-form-label" for="progress-date{{ $entry->id }}">Workout date</label><input class="form-control admin-form-control" id="progress-date{{ $entry->id }}" name="workout_on" type="date" value="{{ $entry->workout_on?->format('Y-m-d') }}" required></div>
                         <div><label class="admin-form-label" for="progress-calories{{ $entry->id }}">Calories burned</label><input class="form-control admin-form-control" id="progress-calories{{ $entry->id }}" name="avg_kcal_burned" type="number" step="1" min="0" value="{{ $entry->avg_kcal_burned }}" required></div>
-                        <p class="entity-meta mt-3">This adjusts the progress summary only; individual workout sets remain unchanged.</p>
+                        <p class="entity-meta mt-3">This adjusts the activity summary only; individual workout sets remain unchanged.</p>
                     </div>
                     <div class="modal-footer"><button type="button" class="admin-btn admin-btn-light" data-bs-dismiss="modal">Cancel</button><button class="admin-btn" type="submit">Save changes</button></div>
                 </form>
@@ -319,7 +319,7 @@
                                 <div class="col-6"><label class="admin-form-label" for="log-weight{{ $log->id }}">Weight (kg)</label><input class="form-control admin-form-control" id="log-weight{{ $log->id }}" name="weight" type="number" step="0.1" min="0" max="1000" value="{{ $log->weight }}" required></div>
                                 <div class="col-6"><label class="admin-form-label" for="log-kcal{{ $log->id }}">Calories</label><input class="form-control admin-form-control" id="log-kcal{{ $log->id }}" name="kcal_burned" type="number" step="0.1" min="0" value="{{ $log->kcal_burned }}" required></div>
                             </div>
-                            <p class="entity-meta mt-3">The progress summary will be recalculated using all recorded sets.</p>
+                            <p class="entity-meta mt-3">The activity summary will be recalculated using all recorded sets.</p>
                         </div>
                         <div class="modal-footer"><button type="button" class="admin-btn admin-btn-light" data-bs-dismiss="modal">Cancel</button><button class="admin-btn" type="submit">Save set</button></div>
                     </form>

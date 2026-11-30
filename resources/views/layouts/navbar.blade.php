@@ -22,7 +22,7 @@
                                 <a class="nav-link {{ request()->routeIs('workout') ? 'active' : '' }}" href="{{ route('workout') }}">Workouts</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('progress.*') ? 'active' : '' }}" href="{{ route('progress.index') }}">Progress</a>
+                                <a class="nav-link {{ request()->routeIs('progress.*') ? 'active' : '' }}" href="{{ route('progress.index') }}">Activity</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}">Attendance</a>

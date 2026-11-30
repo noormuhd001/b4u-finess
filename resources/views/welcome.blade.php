@@ -7,7 +7,7 @@
     <meta name="description" content="Train with purpose at NR Fitness. Choose your membership, build your routine, and track your progress.">
     <title>NR Fitness | Build your strongest self</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon-rounded.png') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
@@ -105,7 +105,7 @@
                 <article class="training-card">
                     <img src="{{ asset('img/squats.jpg') }}" alt="Squat exercise" loading="lazy">
                     <div class="training-card-shade"></div>
-                    <div class="training-card-copy"><span>03 / PROGRESS</span><h3>See how far you go.</h3><p>Log workouts and celebrate the work.</p></div>
+                    <div class="training-card-copy"><span>03 / ACTIVITY</span><h3>See how far you go.</h3><p>Log workouts and celebrate the work.</p></div>
                     <i class="bi bi-arrow-up-right training-card-arrow"></i>
                 </article>
             </div>

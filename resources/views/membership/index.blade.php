@@ -41,6 +41,7 @@
                 <span class="member-showcase-status {{ $isMembershipActive ? 'is-active' : ($isPaymentReceived ? 'is-expired' : 'is-pending') }}">
                     <i class="bi bi-circle-fill"></i>{{ $membershipStatus }}
                 </span>
+                <span class="member-showcase-payment"><i class="bi bi-cash-coin"></i>Cash payment {{ ucfirst($user->cash_payment_status ?? 'pending') }}</span>
                 <span class="member-showcase-valid-label">Valid Until</span>
                 <strong>{{ $user->membership_expires_at?->format('M d, Y') ?? ($isPaymentReceived ? 'Not active' : 'After payment approval') }}</strong>
             </div>
@@ -134,11 +135,31 @@
                 <div><h2>Purchase History</h2><p>Confirmed payments and membership periods</p></div>
                 <span>{{ $history->total() }} {{ \Illuminate\Support\Str::plural('record', $history->total()) }}</span>
             </div>
+            <form class="member-history-filters" method="GET" action="{{ route('membership.index') }}">
+                <div>
+                    <label for="purchased-from">From</label>
+                    <input id="purchased-from" name="purchased_from" type="date" value="{{ request('purchased_from') }}">
+                </div>
+                <div>
+                    <label for="purchased-to">To</label>
+                    <input id="purchased-to" name="purchased_to" type="date" value="{{ request('purchased_to') }}">
+                </div>
+                <button type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+                @if (request()->filled('purchased_from') || request()->filled('purchased_to'))
+                    <a href="{{ route('membership.index') }}">Clear</a>
+                @endif
+                @error('purchased_to')<span class="member-filter-error">{{ $message }}</span>@enderror
+            </form>
             @if ($history->isEmpty())
                 <div class="member-history-empty">
                     <i class="bi bi-receipt-cutoff"></i>
-                    <strong>No confirmed payments yet</strong>
-                    <p>Purchase and renewal records will appear here after payment is approved.</p>
+                    @if (request()->filled('purchased_from') || request()->filled('purchased_to'))
+                        <strong>No purchases match those dates</strong>
+                        <p>Try a wider date range or clear the filters.</p>
+                    @else
+                        <strong>No confirmed payments yet</strong>
+                        <p>Purchase and renewal records will appear here after payment is approved.</p>
+                    @endif
                 </div>
             @else
                 <div class="table-responsive">

@@ -83,7 +83,7 @@
 
     <section class="trainer-panel">
         <div class="trainer-panel-heading">
-            <div><h2>Member progress</h2><p>Use recent check-ins to personalize training and recovery advice.</p></div>
+            <div><h2>Member activity</h2><p>Use recent check-ins to personalize training and recovery advice.</p></div>
         </div>
         <div class="table-responsive">
             <table class="table trainer-progress-table align-middle mb-0">
@@ -109,7 +109,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td class="text-center py-4" colspan="4">This member hasn’t recorded progress yet.</td></tr>
+                        <tr><td class="text-center py-4" colspan="4">This member hasn’t recorded activity yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

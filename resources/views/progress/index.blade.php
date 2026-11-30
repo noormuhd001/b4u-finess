@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Log your progress')
+@section('title', 'Activity')
 
 @push('styles')
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
@@ -15,8 +15,8 @@
 
     <div class="container">
         <div class="user-page-heading">
-            <div><h1>Progress check-in</h1><p>Log a workout, keep your history, and make every session count.</p></div>
-            <a href="{{ route('progress.track') }}" class="btn btn-outline-secondary"><i class="bi bi-clock-history"></i> Workout history</a>
+            <div><h1>Activity</h1><p>Log your workouts and review your training activity.</p></div>
+            <a href="{{ route('progress.track') }}" class="btn btn-outline-secondary"><i class="bi bi-clock-history"></i> Activity history</a>
         </div>
 
         @if (session('success'))
@@ -145,7 +145,7 @@
                     </div>
                     <div class="d-flex flex-wrap gap-2 mt-3">
                         <button type="button" class="btn btn-outline-secondary" id="addWorkoutBtn"><i class="bi bi-plus-lg"></i> Add another exercise</button>
-                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> {{ $todaysProgress ? 'Save workout' : 'Save progress' }}</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> {{ $todaysProgress ? 'Save workout' : 'Save activity' }}</button>
                     </div>
                 </section>
             </form>
