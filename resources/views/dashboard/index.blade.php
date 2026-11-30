@@ -40,40 +40,64 @@
         </section>
 
         @if ($userData->trainer)
-            <section class="card mb-4">
-                <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-4">
-                    @if ($userData->trainer->photo)
-                        <img src="{{ asset('storage/'.$userData->trainer->photo) }}" alt="{{ $userData->trainer->name }}" class="rounded-circle" style="width:88px;height:88px;object-fit:cover">
-                    @else
-                        <span class="today-stat-icon flex-shrink-0"><i class="bi bi-person-badge"></i></span>
-                    @endif
-                    <div>
-                        <span class="text-muted small">Your personal trainer</span>
-                        <h2 class="h5 mb-1">{{ $userData->trainer->name }}</h2>
-                        <p class="mb-1">{{ $userData->trainer->specialty }} · {{ $userData->trainer->experience_years }} {{ \Illuminate\Support\Str::plural('year', $userData->trainer->experience_years) }} experience</p>
-                        @if ($userData->trainer->bio)<p class="text-muted small mb-1">{{ $userData->trainer->bio }}</p>@endif
-                        <div class="d-flex flex-wrap gap-3 small">
-                            @if ($userData->trainer->email)<a href="mailto:{{ $userData->trainer->email }}">{{ $userData->trainer->email }}</a>@endif
-                            @if ($userData->trainer->phone)<a href="tel:{{ $userData->trainer->phone }}">{{ $userData->trainer->phone }}</a>@endif
+            <section class="card trainer-dashboard-card mb-4">
+                <div class="card-body p-3 p-md-4">
+                    <div class="trainer-profile-head">
+                        @if ($userData->trainer->photo)
+                            <img src="{{ asset('storage/'.$userData->trainer->photo) }}" alt="{{ $userData->trainer->name }}" class="trainer-profile-avatar">
+                        @else
+                            <span class="trainer-profile-avatar trainer-profile-avatar-placeholder"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                        @endif
+                        <div class="trainer-profile-details">
+                            <span class="trainer-section-eyebrow">Your personal trainer</span>
+                            <h2>{{ $userData->trainer->name }}</h2>
+                            <div class="trainer-profile-tags">
+                                @if ($userData->trainer->specialty)
+                                    <span><i class="bi bi-lightning-charge" aria-hidden="true"></i>{{ $userData->trainer->specialty }}</span>
+                                @endif
+                                <span><i class="bi bi-award" aria-hidden="true"></i>{{ $userData->trainer->experience_years }} {{ \Illuminate\Support\Str::plural('year', $userData->trainer->experience_years) }} experience</span>
+                            </div>
+                            @if ($userData->trainer->bio)
+                                <p class="trainer-profile-bio">{{ $userData->trainer->bio }}</p>
+                            @endif
+                            <div class="trainer-contact-links">
+                                @if ($userData->trainer->email)<a href="mailto:{{ $userData->trainer->email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ $userData->trainer->email }}</a>@endif
+                                @if ($userData->trainer->phone)<a href="tel:{{ $userData->trainer->phone }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ $userData->trainer->phone }}</a>@endif
+                            </div>
                         </div>
-                        @if ($dailyTrainerPlan)
-                            <div class="trainer-daily-plan mt-3 pt-3 border-top">
-                                <span class="text-muted small">Today’s coaching · {{ $dailyTrainerPlan->plan_date->format('M d, Y') }}</span>
-                                <h3 class="h6 mt-2 mb-1">Training instructions</h3>
-                                <p class="trainer-daily-copy mb-2">{{ $dailyTrainerPlan->daily_instruction }}</p>
+                    </div>
+
+                    @if ($dailyTrainerPlan)
+                        <div class="trainer-coaching-plan">
+                            <div class="trainer-coaching-heading">
+                                <div>
+                                    <span class="trainer-section-eyebrow">Your coach's plan</span>
+                                    <h3>Today's coaching</h3>
+                                </div>
+                                <span class="trainer-plan-date"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ $dailyTrainerPlan->plan_date->format('M d, Y') }}</span>
+                            </div>
+                            <div class="trainer-plan-grid">
+                                <article class="trainer-plan-section trainer-plan-workout">
+                                    <span class="trainer-plan-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+                                    <div><h4>Training instructions</h4><p>{{ $dailyTrainerPlan->daily_instruction }}</p></div>
+                                </article>
                                 @if ($dailyTrainerPlan->diet_plan)
-                                    <h3 class="h6 mb-1">Diet plan</h3>
-                                    <p class="trainer-daily-copy mb-2">{{ $dailyTrainerPlan->diet_plan }}</p>
+                                    <article class="trainer-plan-section trainer-plan-diet">
+                                        <span class="trainer-plan-icon"><i class="bi bi-egg-fried" aria-hidden="true"></i></span>
+                                        <div><h4>Diet plan</h4><p>{{ $dailyTrainerPlan->diet_plan }}</p></div>
+                                    </article>
                                 @endif
                                 @if ($dailyTrainerPlan->progress_feedback)
-                                    <h3 class="h6 mb-1">Progress feedback</h3>
-                                    <p class="trainer-daily-copy mb-0">{{ $dailyTrainerPlan->progress_feedback }}</p>
+                                    <article class="trainer-plan-section trainer-plan-feedback">
+                                        <span class="trainer-plan-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+                                        <div><h4>Trainer's note</h4><p>{{ $dailyTrainerPlan->progress_feedback }}</p></div>
+                                    </article>
                                 @endif
                             </div>
-                        @else
-                            <p class="text-muted small mb-0 mt-2">Your trainer hasn’t posted today’s coaching plan yet.</p>
-                        @endif
-                    </div>
+                        </div>
+                    @else
+                        <div class="trainer-plan-empty"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Your trainer has not posted a coaching plan for today yet.</span></div>
+                    @endif
                 </div>
             </section>
         @endif

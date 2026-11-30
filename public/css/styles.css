@@ -19,7 +19,11 @@
 
 body.user-app {
     min-height: 100vh;
-    background: var(--fitness-paper);
+    background-color: var(--fitness-paper);
+    background-image: linear-gradient(rgba(250, 248, 248, .88), rgba(250, 248, 248, .93)), url('../img/gym-background.jpg');
+    background-position: center, center 24%;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
     color: var(--fitness-ink);
     font-family: 'Inter', sans-serif;
     font-size: 14px;
@@ -2701,7 +2705,11 @@ body.dark-mode.user-app {
     --fitness-green-soft: #382129;
     --fitness-lime: #572631;
     --fitness-shadow: 0 14px 38px rgba(0, 0, 0, .24);
-    background: var(--fitness-paper);
+    background-color: var(--fitness-paper);
+    background-image: linear-gradient(rgba(16, 19, 24, .87), rgba(16, 19, 24, .93)), url('../img/gym-background.jpg');
+    background-position: center, center 24%;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
     color: var(--fitness-ink);
 }
 
@@ -2904,4 +2912,113 @@ body.dark-mode.user-app {
     .dark-mode.user-app .profile-card,
     .dark-mode.user-app .settings-card,
     .dark-mode.user-app .dropdown-menu { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+}
+
+@media (max-width: 767.98px) {
+    body.user-app { background-attachment: scroll, scroll; }
+}
+
+.user-app .trainer-dashboard-card {
+    overflow: hidden;
+    border: 1px solid var(--fitness-line);
+    border-radius: 16px;
+    background: var(--fitness-white);
+    box-shadow: var(--fitness-shadow);
+}
+
+.trainer-profile-head {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    align-items: center;
+    gap: 17px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--fitness-line);
+}
+
+.trainer-profile-avatar {
+    display: grid;
+    width: 78px;
+    height: 78px;
+    place-items: center;
+    border: 3px solid var(--fitness-green-soft);
+    border-radius: 50%;
+    background: #f4e9eb;
+    object-fit: cover;
+}
+
+.trainer-profile-avatar-placeholder { color: var(--fitness-green); font-size: 28px; }
+.trainer-profile-details { min-width: 0; }
+.trainer-section-eyebrow { color: var(--fitness-green); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.trainer-profile-details h2 { margin: 3px 0 8px; color: var(--fitness-ink); font-size: 20px; font-weight: 750; }
+.trainer-profile-tags,
+.trainer-contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.trainer-profile-tags span,
+.trainer-contact-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--fitness-line);
+    border-radius: 999px;
+    background: #fbf8f8;
+    color: #51515a;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+.trainer-profile-tags i,
+.trainer-contact-links i { color: var(--fitness-green); }
+.trainer-profile-bio { margin: 9px 0 0; color: var(--fitness-muted); font-size: 12px; }
+.trainer-contact-links { margin-top: 8px; }
+.trainer-contact-links a:hover { border-color: var(--fitness-green); color: var(--fitness-green); }
+
+.trainer-coaching-plan { padding-top: 19px; }
+.trainer-coaching-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.trainer-coaching-heading h3 { margin: 3px 0 0; color: var(--fitness-ink); font-size: 17px; font-weight: 750; }
+.trainer-plan-date { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px; background: var(--fitness-green-soft); color: var(--fitness-green); font-size: 11px; font-weight: 650; white-space: nowrap; }
+.trainer-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.trainer-plan-section {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-content: start;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid var(--fitness-line);
+    border-radius: 12px;
+    background: #fbfafb;
+}
+.trainer-plan-workout { grid-column: 1 / -1; }
+.trainer-plan-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--fitness-green-soft); color: var(--fitness-green); font-size: 16px; }
+.trainer-plan-section h4 { margin: 1px 0 5px; color: var(--fitness-ink); font-size: 13px; font-weight: 750; }
+.trainer-plan-section p { margin: 0; color: #55545c; font-size: 12px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.trainer-plan-empty { display: flex; align-items: center; gap: 10px; margin-top: 17px; padding: 14px; border: 1px dashed var(--fitness-line); border-radius: 12px; color: var(--fitness-muted); font-size: 12px; }
+.trainer-plan-empty i { color: var(--fitness-green); font-size: 18px; }
+
+.dark-mode.user-app .trainer-dashboard-card { border-color: var(--fitness-line); background: var(--fitness-white); }
+.dark-mode.user-app .trainer-profile-head { border-color: var(--fitness-line); }
+.dark-mode.user-app .trainer-profile-avatar { border-color: #382129; background: #25212a; }
+.dark-mode.user-app .trainer-profile-tags span,
+.dark-mode.user-app .trainer-contact-links a { border-color: #3a4351; background: #202630; color: #d5dae2; }
+.dark-mode.user-app .trainer-profile-tags i,
+.dark-mode.user-app .trainer-contact-links i { color: #ff7183; }
+.dark-mode.user-app .trainer-coaching-heading h3,
+.dark-mode.user-app .trainer-plan-section h4 { color: var(--fitness-ink); }
+.dark-mode.user-app .trainer-plan-date,
+.dark-mode.user-app .trainer-plan-icon { background: #382129; color: #ff7183; }
+.dark-mode.user-app .trainer-plan-section { border-color: #303744; background: #202630; }
+.dark-mode.user-app .trainer-plan-section p { color: #c2c8d2; }
+.dark-mode.user-app .trainer-plan-empty { border-color: #3a4351; color: var(--fitness-muted); }
+
+@media (max-width: 575.98px) {
+    .trainer-profile-head { grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 12px; padding-bottom: 16px; }
+    .trainer-profile-avatar { width: 58px; height: 58px; }
+    .trainer-profile-details h2 { font-size: 17px; }
+    .trainer-profile-tags span,
+    .trainer-contact-links a { font-size: 10px; }
+    .trainer-coaching-heading { align-items: flex-start; }
+    .trainer-coaching-heading h3 { font-size: 15px; }
+    .trainer-plan-date { padding: 6px 8px; font-size: 10px; }
+    .trainer-plan-grid { grid-template-columns: minmax(0, 1fr); }
+    .trainer-plan-workout { grid-column: auto; }
 }
