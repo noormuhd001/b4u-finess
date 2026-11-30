@@ -54,6 +54,81 @@
         </div>
     </section>
 
+    @if ((int) $user->role === 0 && $switchRequests->isNotEmpty())
+        <section class="admin-card mb-4">
+            <div class="admin-card-header">
+                <div>
+                    <h2>Renewal and switch requests</h2>
+                    <p>Confirm cash payment to activate the requested plan, or decline the request.</p>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                @foreach ($switchRequests as $switchRequest)
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 {{ $loop->first ? '' : 'border-top' }}">
+                        <div>
+                            <strong>{{ ucfirst($switchRequest->request_type) }}: {{ $switchRequest->current_plan_name ?? 'No current plan' }} <i class="bi bi-arrow-right mx-1"></i> {{ $switchRequest->requested_plan_name }}</strong>
+                            <div class="entity-meta">{{ $switchRequest->duration_months }} {{ \Illuminate\Support\Str::plural('month', $switchRequest->duration_months) }} · Cash amount ₹{{ number_format((float) $switchRequest->quoted_amount, 2) }} · Requested {{ $switchRequest->created_at->format('M d, Y') }}</div>
+                            <span class="state-badge {{ $switchRequest->status === 'pending' ? 'inactive' : '' }} mt-2">{{ ucfirst($switchRequest->status) }}</span>
+                            @if ($switchRequest->status === 'approved')
+                                <p class="entity-meta mt-2 mb-0">Cash payment confirmed; membership activated {{ $switchRequest->reviewed_at?->format('M d, Y') }}.</p>
+                            @elseif ($switchRequest->status !== 'pending')
+                                <p class="entity-meta mt-2 mb-0">Reviewed {{ $switchRequest->reviewed_at?->format('M d, Y') }}{{ $switchRequest->reviewer ? ' by '.$switchRequest->reviewer->name : '' }}.</p>
+                            @endif
+                        </div>
+                        @if ($switchRequest->status === 'pending')
+                            <div class="d-flex gap-2">
+                                <form method="POST" action="{{ route('admin.user-management.membership-switch.review', [$user, $switchRequest]) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button class="admin-btn admin-btn-light" type="submit">Decline</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.user-management.membership-switch.review', [$user, $switchRequest]) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="approved">
+                                    <button class="admin-btn" type="submit">Confirm cash &amp; activate</button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ((int) $user->role === 0)
+        <section class="admin-card mb-4">
+            <div class="admin-card-header">
+                <div>
+                    <h2>Membership purchase history</h2>
+                    <p>Cash payments confirmed for {{ $user->name }}.</p>
+                </div>
+                <span class="soft-badge">{{ $membershipHistory->count() }} records</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table">
+                    <thead><tr><th>Type</th><th>Plan</th><th>Purchased</th><th>Coverage starts</th><th>Valid through</th><th>Duration</th><th>Original</th><th>Discount</th><th>Paid</th></tr></thead>
+                    <tbody>
+                        @forelse ($membershipHistory as $record)
+                            <tr>
+                                <td>{{ ucfirst($record->event_type) }}</td>
+                                <td>{{ $record->plan_name }}</td>
+                                <td>{{ $record->purchased_at?->format('M d, Y') }}</td>
+                                <td>{{ $record->starts_at?->format('M d, Y') }}</td>
+                                <td>{{ $record->expires_at?->format('M d, Y') ?? '—' }}</td>
+                                <td>{{ $record->duration_months }} {{ \Illuminate\Support\Str::plural('month', $record->duration_months) }}</td>
+                                <td>₹{{ number_format((float) ($record->original_price ?? 0), 2) }}</td>
+                                <td>₹{{ number_format((float) ($record->discount_amount ?? 0), 2) }}{{ $record->offer_title ? ' · '.$record->offer_title : '' }}</td>
+                                <td><strong>₹{{ number_format((float) ($record->final_price ?? 0), 2) }}</strong></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="9" class="table-empty">No confirmed membership payments yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     @if ((int) $user->role === 0)
         <section class="admin-card mb-4">
             <div class="admin-card-header">

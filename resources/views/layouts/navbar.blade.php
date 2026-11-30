@@ -17,14 +17,19 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Overview</a>
                         </li>
+                        @if (Auth::user()->hasActiveMembership())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('workout') ? 'active' : '' }}" href="{{ route('workout') }}">Workouts</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('progress.*') ? 'active' : '' }}" href="{{ route('progress.index') }}">Progress</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}">Attendance</a>
+                            </li>
+                        @endif
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('workout') ? 'active' : '' }}" href="{{ route('workout') }}">Workouts</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('progress.*') ? 'active' : '' }}" href="{{ route('progress.index') }}">Progress</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}" href="{{ route('attendance.index') }}">Attendance</a>
+                            <a class="nav-link {{ request()->routeIs('membership.*') ? 'active' : '' }}" href="{{ route('membership.index') }}">Membership</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('about-us') ? 'active' : '' }}" href="{{ route('about-us') }}">About</a>

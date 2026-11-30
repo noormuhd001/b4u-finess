@@ -103,6 +103,16 @@ class User extends Authenticatable
         return $this->hasMany(AttendanceRecord::class);
     }
 
+    public function membershipHistory(): HasMany
+    {
+        return $this->hasMany(MembershipHistory::class);
+    }
+
+    public function membershipSwitchRequests(): HasMany
+    {
+        return $this->hasMany(MembershipSwitchRequest::class);
+    }
+
     public function hasActiveMembership(): bool
     {
         return $this->status

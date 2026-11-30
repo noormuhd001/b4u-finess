@@ -15,15 +15,27 @@
             @if ($userData->membershipPlan)
                 <div class="dashboard-membership">
                     <i class="bi bi-card-checklist"></i>
-                    <span><small>Your membership</small><strong>{{ $userData->membershipPlan->name }} · {{ $userData->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $userData->membership_duration_months ?: 1) }} · ₹{{ number_format((float) ($userData->membership_final_price ?? ($userData->membershipPlan->price * ($userData->membership_duration_months ?: 1))), 2) }}</strong></span>
+                    <span>
+                        <small>Your membership</small>
+                        <strong>{{ $userData->membershipPlan->name }} · {{ $userData->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $userData->membership_duration_months ?: 1) }} · ₹{{ number_format((float) ($userData->membership_final_price ?? ($userData->membershipPlan->price * ($userData->membership_duration_months ?: 1))), 2) }}</strong>
+                        <small class="dashboard-membership-dates">
+                            Purchased: {{ $userData->membership_started_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
+                            <span aria-hidden="true">·</span>
+                            Valid until: {{ $userData->membership_expires_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
+                        </small>
+                    </span>
                     <span class="dashboard-payment-status {{ ($userData->cash_payment_status ?? 'pending') === 'received' ? 'is-received' : 'is-pending' }}">
                         {{ ucfirst($userData->cash_payment_status ?? 'pending') }} payment
                     </span>
                 </div>
             @endif
             <div class="d-flex flex-wrap gap-2 {{ $userData->membershipPlan ? '' : 'mt-4' }}">
-                <a href="{{ route('progress.index') }}" class="btn"><i class="bi bi-plus-lg"></i> Log a workout</a>
-                <a href="{{ route('workout') }}" class="btn btn-outline-light">Explore workouts</a>
+                @if ($userData->hasActiveMembership())
+                    <a href="{{ route('progress.index') }}" class="btn"><i class="bi bi-plus-lg"></i> Log a workout</a>
+                    <a href="{{ route('workout') }}" class="btn btn-outline-light">Explore workouts</a>
+                @else
+                    <a href="{{ route('membership.index') }}" class="btn"><i class="bi bi-card-checklist"></i> View membership</a>
+                @endif
             </div>
         </section>
 
@@ -76,7 +88,7 @@
                     @elseif ($userData->hasActiveMembership())
                         Your last visit: {{ $userData->lastAttendance?->checked_in_at->format('M d, Y') ?? 'No visits yet' }}.
                     @else
-                        Check your membership and visit history.
+                        Confirm your membership payment to unlock workouts, progress, and attendance.
                     @endif
                 </span>
             </div>
@@ -88,7 +100,7 @@
                     <button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check in now</button>
                 </form>
             @else
-                <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">View membership status</a>
+                <a href="{{ route('membership.index') }}" class="btn btn-outline-secondary">View membership status</a>
             @endif
         </section>
 

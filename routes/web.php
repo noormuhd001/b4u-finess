@@ -10,6 +10,7 @@ use App\Http\Controllers\Progress\ProgressController;
 use App\Http\Controllers\Settings\SettingController;
 use App\Http\Controllers\Workout\WorkoutController;
 use App\Http\Controllers\MembershipCheckoutController;
+use App\Http\Controllers\MembershipController;
 use App\Models\MembershipPlan;
 use Illuminate\Support\Facades\Route;
 
@@ -44,15 +45,18 @@ Route::get('privacy-policy', [AuthController::class, 'privacyPolicy'])->name('pr
 Route::get('terms-and-conditions', [AuthController::class, 'termsAndConditions'])->name('termsAndConditions');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-include 'admin.php';
-include 'trainer.php';
+include __DIR__ . '/admin.php';
+include __DIR__ . '/trainer.php';
 Route::prefix('')->middleware('auth', 'activeUser', 'preventHistory')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('activeMembership')->name('attendance.index');
+    Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
+    Route::post('/membership/switch-request', [MembershipController::class, 'requestSwitch'])->name('membership.switch-request');
     Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])
+        ->middleware('activeMembership')
         ->middleware('throttle:3,1')
         ->name('attendance.check-in');
-    Route::get('/workout', [WorkoutController::class, 'index'])->name('workout');
+    Route::get('/workout', [WorkoutController::class, 'index'])->middleware('activeMembership')->name('workout');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
 
     Route::prefix('settings')->name('settings.')->group(function () {
@@ -60,7 +64,7 @@ Route::prefix('')->middleware('auth', 'activeUser', 'preventHistory')->group(fun
         Route::post('/dark-mode', [SettingController::class, 'updateMode'])->name('darkmode');
     });
 
-    Route::prefix('progress')->name('progress.')->group(function () {
+    Route::prefix('progress')->name('progress.')->middleware('activeMembership')->group(function () {
         Route::get('/', [ProgressController::class, 'index'])->name('index');
         Route::post('/store', [ProgressController::class, 'store'])->name('store');
         Route::get('/track', [ProgressController::class, 'track'])->name('track');

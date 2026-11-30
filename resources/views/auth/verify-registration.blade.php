@@ -21,14 +21,12 @@
             <h1>Check your inbox</h1>
             @if (session('otp_sent'))
                 <p>We sent a 6-digit verification code to <strong>{{ $email }}</strong>. Enter it below to activate your account.</p>
-            @elseif (session('error'))
-                <p>Your account is not active yet. We could not send a code to <strong>{{ $email }}</strong>; try sending a new code below.</p>
             @else
                 <p>Enter the 6-digit code sent to <strong>{{ $email }}</strong>. If you have not received it, request a new code below.</p>
             @endif
         </div>
 
-        @if (session('success'))
+        @if (session('success') && ! session('otp_sent'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
         @if (session('error'))
