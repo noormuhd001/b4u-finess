@@ -20,7 +20,7 @@ body.landing-page {
     margin: 0;
     background: var(--landing-bg);
     color: var(--landing-ink);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 .landing-header {
@@ -43,7 +43,7 @@ body.landing-page {
     align-items: center;
     gap: 11px;
     color: #fff;
-    font: 800 17px 'Oxanium', sans-serif;
+    font: 800 17px 'Inter', sans-serif;
     letter-spacing: .09em;
     text-decoration: none;
 }
@@ -200,7 +200,7 @@ body.landing-page {
     margin: 20px 0 0;
     max-width: 1000px;
     color: #fff;
-    font: 800 clamp(76px, 11vw, 148px)/.78 'Oxanium', sans-serif;
+    font: 800 clamp(76px, 11vw, 148px)/.78 'Inter', sans-serif;
     letter-spacing: -.045em;
     text-transform: uppercase;
 }
@@ -285,7 +285,7 @@ body.landing-page {
 .benefits-heading h2 {
     max-width: 470px;
     margin: 10px 0 0;
-    font: 800 clamp(25px, 3vw, 36px)/1.1 'Oxanium', sans-serif;
+    font: 800 clamp(25px, 3vw, 36px)/1.1 'Inter', sans-serif;
     letter-spacing: -.04em;
     text-transform: uppercase;
 }
@@ -325,7 +325,7 @@ body.landing-page {
 
 .benefit-card h3 {
     margin: 24px 0 8px;
-    font: 700 17px 'Oxanium', sans-serif;
+    font: 700 17px 'Inter', sans-serif;
     text-transform: uppercase;
 }
 
@@ -396,7 +396,7 @@ body.landing-page {
 .section-heading h2,
 .landing-cta h2 {
     margin: 13px 0 0;
-    font: 800 clamp(30px, 4vw, 48px)/1.08 'Oxanium', sans-serif;
+    font: 800 clamp(30px, 4vw, 48px)/1.08 'Inter', sans-serif;
     letter-spacing: -.055em;
     text-transform: uppercase;
 }
@@ -463,7 +463,7 @@ body.landing-page {
 
 .training-card-copy h3 {
     margin: 9px 0 5px;
-    font: 700 20px 'Oxanium', sans-serif;
+    font: 700 20px 'Inter', sans-serif;
     color:white;
 }
 
@@ -561,7 +561,7 @@ body.landing-page {
 
 .membership-card h3 {
     margin: 14px 0 3px;
-    font: 700 20px 'Oxanium', sans-serif;
+    font: 700 20px 'Inter', sans-serif;
     text-transform: uppercase;
 }
 
@@ -586,7 +586,7 @@ body.landing-page {
 }
 
 .plan-price strong {
-    font: 800 34px 'Oxanium', sans-serif;
+    font: 800 34px 'Inter', sans-serif;
     letter-spacing: -.04em;
 }
 

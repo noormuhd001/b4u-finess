@@ -76,7 +76,7 @@
                             <td>{{ $user->created_at?->format('M d, Y') ?? '—' }}</td>
                             <td>
                                 <div class="table-actions justify-content-end">
-                                    <a class="icon-action" href="{{ route('admin.user-management.show', $user) }}" title="View user and progress" aria-label="View {{ $user->name }}"><i class="bi bi-eye"></i></a>
+                                    <a class="icon-action" href="{{ route('admin.user-management.show', $user) }}" title="View user and activity" aria-label="View {{ $user->name }}"><i class="bi bi-eye"></i></a>
                                     <button class="icon-action" type="button" title="Edit user" aria-label="Edit {{ $user->name }}" data-bs-toggle="modal" data-bs-target="#editUser{{ $user->id }}"><i class="bi bi-pencil"></i></button>
                                     @if ($user->id !== Auth::id())
                                         <form method="POST" action="{{ route('admin.user-management.status', $user) }}" data-confirm-title="Update account status" data-confirm-message="Are you sure you want to {{ $user->status ? 'deactivate' : 'activate' }} this account?" data-confirm-label="Continue">
@@ -87,7 +87,7 @@
                                                 <i class="bi {{ $user->status ? 'bi-person-slash' : 'bi-person-check' }}"></i>
                                             </button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their progress, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
+                                        <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their activity records, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
                                             @csrf
                                             @method('DELETE')
                                             <button class="icon-action text-danger" type="submit" title="Delete user" aria-label="Delete {{ $user->name }}">

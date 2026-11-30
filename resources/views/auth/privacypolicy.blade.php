@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - NR Fitness</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
 
@@ -22,7 +22,7 @@
         <h3>1. Information We Collect</h3>
         <ul>
             <li>Personal information such as your name, email, and profile details when you register.</li>
-            <li>Workout progress, fitness data, and usage preferences.</li>
+            <li>Workout activity, fitness data, and usage preferences.</li>
             <li>Technical data like your device type, browser, and IP address.</li>
         </ul>
 

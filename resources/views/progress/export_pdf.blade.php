@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Workout Progress Report</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>Workout Activity Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Inter', sans-serif;
             font-size: 13px;
             color: #333;
             margin: 25px;
@@ -121,7 +121,7 @@
         <img src="{{ $logoPath }}" alt="Logo" class="logo">
     @endif
 
-    <h1>Workout Progress Report</h1>
+    <h1>Workout Activity Report</h1>
 
     <!-- User Info -->
     <div class="user-info">
@@ -135,7 +135,7 @@
     </div>
 
     <!-- Progress Table -->
-    <h2 class="section-title">Progress Summary</h2>
+    <h2 class="section-title">Activity Summary</h2>
     <table>
         <thead>
             <tr>

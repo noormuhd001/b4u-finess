@@ -19,7 +19,7 @@ body.auth-page {
         radial-gradient(circle at 90% 88%, rgba(17, 18, 20, .08), transparent 26%),
         #f5f5f5;
     color: var(--auth-ink);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 .signup-page {
@@ -113,7 +113,12 @@ body.auth-page {
 }
 
 .verify-card .auth-brand {
-    margin-bottom: 30px;
+    margin-bottom: 24px;
+}
+
+.verify-card .auth-brand img {
+    width: 76px;
+    height: 76px;
 }
 
 .verify-icon {
@@ -124,14 +129,27 @@ body.auth-page {
     place-items: center;
     border-radius: 18px;
     background: var(--auth-lime);
-    color: var(--auth-green);
+    color: #fff;
     font-size: 25px;
 }
 
 .verify-card .form-control {
-    font-size: 22px;
+    font-family: 'Inter', sans-serif;
+    font-size: 20px;
     font-weight: 750;
-    letter-spacing: .4em;
+    letter-spacing: .28em;
+}
+
+.verify-card .auth-heading p {
+    font-size: 15px;
+}
+
+.verify-card .form-label {
+    font-size: 13px;
+}
+
+.verify-card .btn {
+    font-size: 14px;
 }
 
 .auth-brand {
@@ -140,7 +158,7 @@ body.auth-page {
     gap: 11px;
     margin-bottom: 36px;
     color: var(--auth-green);
-    font: 800 13px 'Oxanium', sans-serif;
+    font: 800 13px 'Inter', sans-serif;
     letter-spacing: .11em;
 }
 
@@ -160,7 +178,7 @@ body.auth-page {
 .auth-heading h1 {
     margin: 0 0 8px;
     color: var(--auth-ink);
-    font: 800 clamp(26px, 3vw, 34px)/1.15 'Oxanium', sans-serif;
+    font: 800 clamp(26px, 3vw, 34px)/1.15 'Inter', sans-serif;
     letter-spacing: -.045em;
 }
 
@@ -192,6 +210,11 @@ body.auth-page {
     border-color: #a7c68c;
     background: #fff;
     box-shadow: 0 0 0 4px rgba(237, 36, 66, .2);
+}
+
+.verify-card .form-control:focus {
+    border-color: var(--auth-green);
+    box-shadow: 0 0 0 3px rgba(229, 29, 62, .14);
 }
 
 .auth-page .btn {
@@ -237,7 +260,7 @@ body.auth-page {
     border-radius: 0;
     background: transparent;
     color: #345941;
-    font: 700 12px 'Rajdhani', sans-serif;
+    font: 700 12px 'Inter', sans-serif;
     text-decoration: underline;
     transition: color .2s ease;
 }
@@ -300,7 +323,7 @@ body.auth-page {
 .auth-visual-copy h2 {
     margin: 10px 0;
     color: #fff;
-    font: 800 clamp(25px, 3vw, 38px)/1.12 'Oxanium', sans-serif;
+    font: 800 clamp(25px, 3vw, 38px)/1.12 'Inter', sans-serif;
     letter-spacing: -.04em;
 }
 
@@ -460,7 +483,7 @@ body.auth-page {
 
 .plan-option-price {
     color: var(--auth-green);
-    font: 800 13px 'Oxanium', sans-serif;
+    font: 800 13px 'Inter', sans-serif;
     text-align: right;
     white-space: nowrap;
 }
@@ -468,7 +491,7 @@ body.auth-page {
 .plan-option-price small {
     display: block;
     color: var(--auth-muted);
-    font: 500 9px 'Rajdhani', sans-serif;
+    font: 500 9px 'Inter', sans-serif;
 }
 
 .plan-payment-note {
@@ -509,7 +532,7 @@ body.auth-page {
 
 .membership-quote-total strong {
     color: var(--auth-green);
-    font: 800 17px 'Oxanium', sans-serif;
+    font: 800 17px 'Inter', sans-serif;
 }
 
 .legal-page {
@@ -533,7 +556,7 @@ body.auth-page {
     gap: 10px;
     margin-bottom: 28px;
     color: var(--auth-green);
-    font: 800 12px 'Oxanium', sans-serif;
+    font: 800 12px 'Inter', sans-serif;
     letter-spacing: .1em;
     text-decoration: none;
 }
@@ -550,14 +573,14 @@ body.auth-page {
 .legal-page h1 {
     margin-bottom: 8px;
     color: var(--auth-ink);
-    font: 800 clamp(26px, 4vw, 36px) 'Oxanium', sans-serif;
+    font: 800 clamp(26px, 4vw, 36px) 'Inter', sans-serif;
     letter-spacing: -.04em;
 }
 
 .legal-page h3 {
     margin-top: 28px;
     color: var(--auth-ink);
-    font: 750 17px 'Oxanium', sans-serif;
+    font: 750 17px 'Inter', sans-serif;
 }
 
 .legal-page p,

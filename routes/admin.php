@@ -42,6 +42,7 @@ Route::middleware(['auth', 'activeUser', 'Admin', 'preventHistory'])->group(func
             Route::patch('/{user}/status', [UserManagementController::class, 'updateStatus'])->name('status');
             Route::patch('/{user}/payment', [UserManagementController::class, 'updatePaymentStatus'])->name('payment');
             Route::patch('/{user}/renew', [UserManagementController::class, 'renewMembership'])->name('renew');
+            Route::patch('/{user}/membership-switch/{switchRequest}', [UserManagementController::class, 'reviewMembershipSwitch'])->name('membership-switch.review');
             Route::patch('/{user}/trainer', [UserManagementController::class, 'assignTrainer'])->name('trainer');
             Route::delete('/{user}', [UserManagementController::class, 'destroy'])->name('destroy');
         });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MembershipPlan;
+use App\Models\MembershipSwitchRequest;
 use App\Models\ProgressLog;
 use App\Models\Trainer;
 use App\Models\User;
@@ -48,12 +49,14 @@ class UserManagementController extends Controller
         $trainers = $canAssignTrainer ? Trainer::orderBy('name')->get() : collect();
         $lastAttendance = $user->attendanceRecords()->latest('checked_in_at')->first();
         $attendanceCount = $user->attendanceRecords()->count();
+        $switchRequests = $user->membershipSwitchRequests()->with(['requestedPlan', 'reviewer'])->latest()->get();
+        $membershipHistory = $user->membershipHistory()->latest('purchased_at')->latest('id')->get();
         $progress = $user->progress()
             ->with('logs.workout')
             ->latest('workout_on')
             ->paginate(10);
 
-        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'attendanceCount', 'canAssignTrainer', 'trainers'));
+        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'attendanceCount', 'canAssignTrainer', 'trainers', 'switchRequests', 'membershipHistory'));
     }
 
     public function assignTrainer(Request $request, User $user)
@@ -123,6 +126,15 @@ class UserManagementController extends Controller
         }
         $this->syncMembershipDates($user, $wasPaid, $planChanged || $durationChanged);
 
+        if ($planChanged && $user->cash_payment_status === 'received') {
+            $user->membershipSwitchRequests()
+                ->where('status', 'approved')
+                ->where('requested_plan_id', $user->membership_plan_id)
+                ->latest()
+                ->first()
+                ?->update(['status' => 'completed']);
+        }
+
         return redirect()->route('admin.user-management.index')->with('success', 'User details updated successfully.');
     }
 
@@ -180,9 +192,98 @@ class UserManagementController extends Controller
         $user->membership_offer_id = null;
         $user->cash_payment_status = 'received';
         $user->save();
+        $this->recordMembershipHistory($user, 'renewal', $renewalStartsAt);
 
         return redirect()->route('admin.user-management.show', $user)
             ->with('success', 'Cash payment recorded and membership renewed.');
+    }
+
+    public function reviewMembershipSwitch(Request $request, User $user, MembershipSwitchRequest $switchRequest)
+    {
+        abort_unless((int) $user->role === 0 && (int) $switchRequest->user_id === (int) $user->id, 404);
+
+        if ($switchRequest->status !== 'pending') {
+            return back()->with('error', 'This membership payment request has already been reviewed.');
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(['approved', 'rejected'])],
+        ]);
+
+        if ($validated['status'] === 'approved') {
+            $result = DB::transaction(function () use ($user, $switchRequest) {
+                $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+                $lockedRequest = MembershipSwitchRequest::query()->lockForUpdate()->findOrFail($switchRequest->id);
+
+                if ($lockedRequest->status !== 'pending') {
+                    return 'already_reviewed';
+                }
+
+                $membershipIsActive = $lockedUser->hasActiveMembership();
+                if ($membershipIsActive && $lockedRequest->request_type !== 'renewal') {
+                    return 'membership_active';
+                }
+
+                $plan = MembershipPlan::find($lockedRequest->requested_plan_id);
+                if (! $plan || (! $plan->is_active && $lockedRequest->request_type !== 'renewal')) {
+                    return 'plan_unavailable';
+                }
+
+                $startsAt = $membershipIsActive && $lockedUser->membership_expires_at?->isFuture()
+                    ? $lockedUser->membership_expires_at->copy()
+                    : now();
+                $durationMonths = (int) $lockedRequest->duration_months;
+                $subtotal = (string) $lockedRequest->quoted_amount;
+
+                $lockedUser->membership_plan_id = $plan->id;
+                $lockedUser->membership_duration_months = $durationMonths;
+                if (! $membershipIsActive || ! $lockedUser->membership_started_at) {
+                    $lockedUser->membership_started_at = $startsAt;
+                }
+                $lockedUser->membership_expires_at = $startsAt->copy()->addMonthsNoOverflow($durationMonths);
+                $lockedUser->membership_original_price = $subtotal;
+                $lockedUser->membership_discount_amount = '0.00';
+                $lockedUser->membership_final_price = $subtotal;
+                $lockedUser->membership_offer_id = null;
+                $lockedUser->cash_payment_status = 'received';
+                $lockedUser->save();
+
+                $this->recordMembershipHistory(
+                    $lockedUser,
+                    $lockedRequest->request_type === 'renewal' ? 'renewal' : 'switch',
+                    $startsAt,
+                );
+
+                $lockedRequest->update([
+                    'status' => 'approved',
+                    'reviewed_by' => Auth::id(),
+                    'reviewed_at' => now(),
+                ]);
+
+                return 'approved';
+            });
+
+            if ($result !== 'approved') {
+                $message = match ($result) {
+                    'membership_active' => 'This member currently has an active membership. The request can be approved after it expires.',
+                    'plan_unavailable' => 'The requested membership plan is no longer available.',
+                    default => 'This membership request has already been reviewed.',
+                };
+
+                return back()->with('error', $message);
+            }
+        } else {
+            $switchRequest->update([
+                'status' => 'rejected',
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('admin.user-management.show', $user)
+            ->with('success', $validated['status'] === 'approved'
+                ? 'Cash payment confirmed and membership activated.'
+                : 'Membership request declined.');
     }
 
     public function updateStatus(Request $request, User $user)
@@ -233,7 +334,7 @@ class UserManagementController extends Controller
             ->with('success', 'User account and associated data deleted successfully.');
     }
 
-    private function syncMembershipDates(User $user, bool $wasPaid, bool $planChanged): void
+    private function syncMembershipDates(User $user, bool $wasPaid, bool $membershipChanged): void
     {
         if ($user->cash_payment_status !== 'received') {
             return;
@@ -252,13 +353,40 @@ class UserManagementController extends Controller
             $user->membership_started_at = now();
         }
 
-        if (! $wasPaid || ! $user->membership_expires_at || $planChanged) {
+        if (! $wasPaid || ! $user->membership_expires_at || $membershipChanged) {
             $user->membership_expires_at = $user->membership_started_at
                 ->copy()
                 ->addMonthsNoOverflow($user->membership_duration_months ?: $user->membershipPlan->duration_months);
         }
 
         $user->save();
+
+        if (! $wasPaid || $membershipChanged) {
+            $this->recordMembershipHistory($user, $wasPaid ? 'renewal' : 'purchase', $user->membership_started_at);
+        }
+    }
+
+    private function recordMembershipHistory(User $user, string $eventType, $startsAt): void
+    {
+        $user->load(['membershipPlan', 'membershipOffer']);
+
+        if (! $user->membershipPlan || ! $user->membership_expires_at) {
+            return;
+        }
+
+        $user->membershipHistory()->create([
+            'membership_plan_id' => $user->membership_plan_id,
+            'plan_name' => $user->membershipPlan->name,
+            'event_type' => $eventType,
+            'purchased_at' => now(),
+            'starts_at' => $startsAt,
+            'expires_at' => $user->membership_expires_at,
+            'duration_months' => $user->membership_duration_months ?: $user->membershipPlan->duration_months,
+            'original_price' => $user->membership_original_price,
+            'discount_amount' => $user->membership_discount_amount,
+            'final_price' => $user->membership_final_price,
+            'offer_title' => $user->membershipOffer?->title,
+        ]);
     }
 
     private function refreshMembershipPrice(User $user): void

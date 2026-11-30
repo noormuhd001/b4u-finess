@@ -20,7 +20,7 @@
         @endif
 
         <div class="row g-4 mb-4">
-            <div class="col-lg-7">
+            <div class="col-12">
                 <section class="card attendance-checkin-card h-100">
                     <div class="card-body p-4 p-lg-5">
                         <span class="attendance-icon"><i class="bi bi-geo-alt"></i></span>
@@ -45,41 +45,6 @@
                             @endif
                             <p class="small text-muted mt-3 mb-0">Please speak with the gym manager about your membership.</p>
                         @endif
-                    </div>
-                </section>
-            </div>
-            <div class="col-lg-5">
-                <section class="card h-100">
-                    <div class="card-body p-4">
-                        <div class="dashboard-panel-title">
-                            <div><h2>Your membership</h2><p>Payment and access details</p></div>
-                            <span class="today-stat-icon"><i class="bi bi-card-checklist"></i></span>
-                        </div>
-                        <div class="attendance-detail-row">
-                            <span>Plan</span><strong>{{ $user->membershipPlan?->name ?? 'Not assigned' }}</strong>
-                        </div>
-                        @if ($user->membershipPlan)
-                            <div class="attendance-detail-row">
-                                <span>Subscription</span><strong>{{ $user->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $user->membership_duration_months ?: 1) }}</strong>
-                            </div>
-                            <div class="attendance-detail-row">
-                                <span>Amount due</span><strong>₹{{ number_format((float) ($user->membership_final_price ?? ($user->membershipPlan->price * ($user->membership_duration_months ?: 1))), 2) }}</strong>
-                            </div>
-                            @if ((float) ($user->membership_discount_amount ?? 0) > 0)
-                                <div class="attendance-detail-row">
-                                    <span>Discount</span><strong>−₹{{ number_format((float) $user->membership_discount_amount, 2) }}</strong>
-                                </div>
-                            @endif
-                        @endif
-                        <div class="attendance-detail-row">
-                            <span>Payment</span><strong>{{ ucfirst($user->cash_payment_status ?? 'pending') }}</strong>
-                        </div>
-                        <div class="attendance-detail-row">
-                            <span>Valid until</span><strong>{{ $user->membership_expires_at?->format('M d, Y') ?? 'Not active' }}</strong>
-                        </div>
-                        <div class="attendance-detail-row">
-                            <span>Last visit</span><strong>{{ $lastVisit?->checked_in_at->format('M d, Y · g:i A') ?? 'No visits yet' }}</strong>
-                        </div>
                     </div>
                 </section>
             </div>

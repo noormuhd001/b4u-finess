@@ -6,7 +6,7 @@
     <div class="container">
         <div class="user-page-heading">
             <div><h1>Session details</h1><p>{{ $progress->workout_on->format('l, F j, Y') }}</p></div>
-            <a href="{{ route('progress.track') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to history</a>
+            <a href="{{ route('progress.track') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to activity history</a>
         </div>
 
         <div class="row g-3 mb-4">

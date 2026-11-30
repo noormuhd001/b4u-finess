@@ -13,7 +13,7 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
 
@@ -173,7 +173,7 @@
         <div class="login-right">
             <img src="{{ asset('img/login-background.webp') }}" alt="Fitness Image" class="login-image">
             <div class="auth-visual-copy">
-                <span>Make progress personal</span>
+                <span>Make every activity count</span>
                 <h2>Small steps.<br>Lasting strength.</h2>
                 <p>Find your rhythm, record your workouts, and see how far you can go.</p>
             </div>

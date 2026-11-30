@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'preventHistory' => \App\Http\Middleware\PreventHistory::class,
             'Admin' => \App\Http\Middleware\AdminMiddleware::class,
             'activeUser' => \App\Http\Middleware\ActiveUserMiddleware::class,
+            'activeMembership' => \App\Http\Middleware\ActiveMembershipMiddleware::class,
             'activeTrainer' => \App\Http\Middleware\EnsureActiveTrainer::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('trainer*')

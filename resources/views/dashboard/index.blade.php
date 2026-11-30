@@ -15,53 +15,89 @@
             @if ($userData->membershipPlan)
                 <div class="dashboard-membership">
                     <i class="bi bi-card-checklist"></i>
-                    <span><small>Your membership</small><strong>{{ $userData->membershipPlan->name }} · {{ $userData->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $userData->membership_duration_months ?: 1) }} · ₹{{ number_format((float) ($userData->membership_final_price ?? ($userData->membershipPlan->price * ($userData->membership_duration_months ?: 1))), 2) }}</strong></span>
+                    <span>
+                        <small>Your membership</small>
+                        <strong>{{ $userData->membershipPlan->name }} · {{ $userData->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $userData->membership_duration_months ?: 1) }} · ₹{{ number_format((float) ($userData->membership_final_price ?? ($userData->membershipPlan->price * ($userData->membership_duration_months ?: 1))), 2) }}</strong>
+                        <small class="dashboard-membership-dates">
+                            Purchased: {{ $userData->membership_started_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
+                            <span aria-hidden="true">·</span>
+                            Valid until: {{ $userData->membership_expires_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
+                        </small>
+                    </span>
                     <span class="dashboard-payment-status {{ ($userData->cash_payment_status ?? 'pending') === 'received' ? 'is-received' : 'is-pending' }}">
                         {{ ucfirst($userData->cash_payment_status ?? 'pending') }} payment
                     </span>
                 </div>
             @endif
             <div class="d-flex flex-wrap gap-2 {{ $userData->membershipPlan ? '' : 'mt-4' }}">
-                <a href="{{ route('progress.index') }}" class="btn"><i class="bi bi-plus-lg"></i> Log a workout</a>
-                <a href="{{ route('workout') }}" class="btn btn-outline-light">Explore workouts</a>
+                @if ($userData->hasActiveMembership())
+                    <a href="{{ route('progress.index') }}" class="btn"><i class="bi bi-plus-lg"></i> Log a workout</a>
+                    <a href="{{ route('workout') }}" class="btn btn-outline-light">Explore workouts</a>
+                @else
+                    <a href="{{ route('membership.index') }}" class="btn"><i class="bi bi-card-checklist"></i> View membership</a>
+                @endif
             </div>
         </section>
 
         @if ($userData->trainer)
-            <section class="card mb-4">
-                <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-4">
-                    @if ($userData->trainer->photo)
-                        <img src="{{ asset('storage/'.$userData->trainer->photo) }}" alt="{{ $userData->trainer->name }}" class="rounded-circle" style="width:88px;height:88px;object-fit:cover">
-                    @else
-                        <span class="today-stat-icon flex-shrink-0"><i class="bi bi-person-badge"></i></span>
-                    @endif
-                    <div>
-                        <span class="text-muted small">Your personal trainer</span>
-                        <h2 class="h5 mb-1">{{ $userData->trainer->name }}</h2>
-                        <p class="mb-1">{{ $userData->trainer->specialty }} · {{ $userData->trainer->experience_years }} {{ \Illuminate\Support\Str::plural('year', $userData->trainer->experience_years) }} experience</p>
-                        @if ($userData->trainer->bio)<p class="text-muted small mb-1">{{ $userData->trainer->bio }}</p>@endif
-                        <div class="d-flex flex-wrap gap-3 small">
-                            @if ($userData->trainer->email)<a href="mailto:{{ $userData->trainer->email }}">{{ $userData->trainer->email }}</a>@endif
-                            @if ($userData->trainer->phone)<a href="tel:{{ $userData->trainer->phone }}">{{ $userData->trainer->phone }}</a>@endif
+            <section class="card trainer-dashboard-card mb-4">
+                <div class="card-body p-3 p-md-4">
+                    <div class="trainer-profile-head">
+                        @if ($userData->trainer->photo)
+                            <img src="{{ asset('storage/'.$userData->trainer->photo) }}" alt="{{ $userData->trainer->name }}" class="trainer-profile-avatar">
+                        @else
+                            <span class="trainer-profile-avatar trainer-profile-avatar-placeholder"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                        @endif
+                        <div class="trainer-profile-details">
+                            <span class="trainer-section-eyebrow">Your personal trainer</span>
+                            <h2>{{ $userData->trainer->name }}</h2>
+                            <div class="trainer-profile-tags">
+                                @if ($userData->trainer->specialty)
+                                    <span><i class="bi bi-lightning-charge" aria-hidden="true"></i>{{ $userData->trainer->specialty }}</span>
+                                @endif
+                                <span><i class="bi bi-award" aria-hidden="true"></i>{{ $userData->trainer->experience_years }} {{ \Illuminate\Support\Str::plural('year', $userData->trainer->experience_years) }} experience</span>
+                            </div>
+                            @if ($userData->trainer->bio)
+                                <p class="trainer-profile-bio">{{ $userData->trainer->bio }}</p>
+                            @endif
+                            <div class="trainer-contact-links">
+                                @if ($userData->trainer->email)<a href="mailto:{{ $userData->trainer->email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ $userData->trainer->email }}</a>@endif
+                                @if ($userData->trainer->phone)<a href="tel:{{ $userData->trainer->phone }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ $userData->trainer->phone }}</a>@endif
+                            </div>
                         </div>
-                        @if ($dailyTrainerPlan)
-                            <div class="trainer-daily-plan mt-3 pt-3 border-top">
-                                <span class="text-muted small">Today’s coaching · {{ $dailyTrainerPlan->plan_date->format('M d, Y') }}</span>
-                                <h3 class="h6 mt-2 mb-1">Training instructions</h3>
-                                <p class="trainer-daily-copy mb-2">{{ $dailyTrainerPlan->daily_instruction }}</p>
+                    </div>
+
+                    @if ($dailyTrainerPlan)
+                        <div class="trainer-coaching-plan">
+                            <div class="trainer-coaching-heading">
+                                <div>
+                                    <span class="trainer-section-eyebrow">Your coach's plan</span>
+                                    <h3>Today's coaching</h3>
+                                </div>
+                                <span class="trainer-plan-date"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ $dailyTrainerPlan->plan_date->format('M d, Y') }}</span>
+                            </div>
+                            <div class="trainer-plan-grid">
+                                <article class="trainer-plan-section trainer-plan-workout">
+                                    <span class="trainer-plan-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+                                    <div><h4>Training instructions</h4><p>{{ $dailyTrainerPlan->daily_instruction }}</p></div>
+                                </article>
                                 @if ($dailyTrainerPlan->diet_plan)
-                                    <h3 class="h6 mb-1">Diet plan</h3>
-                                    <p class="trainer-daily-copy mb-2">{{ $dailyTrainerPlan->diet_plan }}</p>
+                                    <article class="trainer-plan-section trainer-plan-diet">
+                                        <span class="trainer-plan-icon"><i class="bi bi-egg-fried" aria-hidden="true"></i></span>
+                                        <div><h4>Diet plan</h4><p>{{ $dailyTrainerPlan->diet_plan }}</p></div>
+                                    </article>
                                 @endif
                                 @if ($dailyTrainerPlan->progress_feedback)
-                                    <h3 class="h6 mb-1">Progress feedback</h3>
-                                    <p class="trainer-daily-copy mb-0">{{ $dailyTrainerPlan->progress_feedback }}</p>
+                                    <article class="trainer-plan-section trainer-plan-feedback">
+                                        <span class="trainer-plan-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+                                        <div><h4>Trainer's note</h4><p>{{ $dailyTrainerPlan->progress_feedback }}</p></div>
+                                    </article>
                                 @endif
                             </div>
-                        @else
-                            <p class="text-muted small mb-0 mt-2">Your trainer hasn’t posted today’s coaching plan yet.</p>
-                        @endif
-                    </div>
+                        </div>
+                    @else
+                        <div class="trainer-plan-empty"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Your trainer has not posted a coaching plan for today yet.</span></div>
+                    @endif
                 </div>
             </section>
         @endif
@@ -76,7 +112,7 @@
                     @elseif ($userData->hasActiveMembership())
                         Your last visit: {{ $userData->lastAttendance?->checked_in_at->format('M d, Y') ?? 'No visits yet' }}.
                     @else
-                        Check your membership and visit history.
+                        Confirm your membership payment to unlock workouts, activity, and attendance.
                     @endif
                 </span>
             </div>
@@ -88,7 +124,7 @@
                     <button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check in now</button>
                 </form>
             @else
-                <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">View membership status</a>
+                <a href="{{ route('membership.index') }}" class="btn btn-outline-secondary">View membership status</a>
             @endif
         </section>
 
@@ -158,9 +194,9 @@
                         @else
                             <div class="py-5 text-center">
                                 <span class="today-stat-icon mx-auto mb-3"><i class="bi bi-graph-up"></i></span>
-                                <h3 class="h6">Your progress takes shape here</h3>
+                                <h3 class="h6">Your activity takes shape here</h3>
                                 <p class="text-muted small">Log your first check-in to start seeing your trend.</p>
-                                <a href="{{ route('progress.index') }}" class="btn btn-primary">Log your first check-in</a>
+                                <a href="{{ route('progress.index') }}" class="btn btn-primary">Log your first activity</a>
                             </div>
                         @endif
                     </div>

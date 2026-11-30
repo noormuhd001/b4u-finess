@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('img/favicon-rounded.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 </head>
 <body class="auth-page d-flex align-items-center justify-content-center login-container">
@@ -21,14 +21,12 @@
             <h1>Check your inbox</h1>
             @if (session('otp_sent'))
                 <p>We sent a 6-digit verification code to <strong>{{ $email }}</strong>. Enter it below to activate your account.</p>
-            @elseif (session('error'))
-                <p>Your account is not active yet. We could not send a code to <strong>{{ $email }}</strong>; try sending a new code below.</p>
             @else
                 <p>Enter the 6-digit code sent to <strong>{{ $email }}</strong>. If you have not received it, request a new code below.</p>
             @endif
         </div>
 
-        @if (session('success'))
+        @if (session('success') && ! session('otp_sent'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
         @if (session('error'))

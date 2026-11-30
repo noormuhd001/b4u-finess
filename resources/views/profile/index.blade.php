@@ -6,12 +6,43 @@
 @section('content')
     @php
         $profileEditHasErrors = $errors->hasAny(['profile_picture', 'name', 'email', 'gender', 'height', 'weight', 'goal']);
+        $profileCompletionFields = $isAdmin ? [] : [
+            'Name' => filled($user->name),
+            'Email address' => filled($user->email),
+            'Profile photo' => filled($user->image),
+            'Gender' => filled($user->gender) && array_key_exists((string) $user->gender, $genders),
+            'Height' => filled($user->height),
+            'Weight' => filled($user->weight),
+            'Fitness goal' => filled($user->goal) && array_key_exists((string) $user->goal, $goals),
+        ];
+        $profileCompletionTotal = count($profileCompletionFields);
+        $profileCompletionDone = count(array_filter($profileCompletionFields));
+        $profileCompletionPercent = $profileCompletionTotal ? (int) round($profileCompletionDone / $profileCompletionTotal * 100) : 100;
+        $profileCompletionMissing = array_keys(array_filter($profileCompletionFields, fn ($complete) => ! $complete));
     @endphp
 
     <div class="container">
         <div class="user-page-heading">
             <div><h1>My profile</h1><p>{{ $isAdmin ? 'Update your account details and profile photo.' : 'Keep your personal details and fitness goals up to date.' }}</p></div>
         </div>
+        @unless ($isAdmin)
+            <section class="profile-completion" aria-labelledby="profile-completion-heading">
+                <div class="profile-completion-copy">
+                    <div class="profile-completion-title-row">
+                        <h2 id="profile-completion-heading">Profile completion</h2>
+                        <strong>{{ $profileCompletionPercent }}%</strong>
+                    </div>
+                    <p>{{ $profileCompletionPercent === 100 ? 'Your profile is complete.' : 'Complete every profile field to reach 100%.' }}</p>
+                    <div class="profile-completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $profileCompletionPercent }}">
+                        <span style="width: {{ $profileCompletionPercent }}%"></span>
+                    </div>
+                    @if ($profileCompletionMissing)
+                        <small>Still needed: {{ implode(', ', $profileCompletionMissing) }}.</small>
+                    @endif
+                </div>
+                <div class="profile-completion-count">{{ $profileCompletionDone }} of {{ $profileCompletionTotal }} fields complete</div>
+            </section>
+        @endunless
         <div class="profile-card">
             <!-- Edit Button -->
             <button class="btn btn-outline-secondary edit-btn" id="editToggle" type="button" title="Edit Profile" aria-label="Edit profile">
@@ -33,9 +64,9 @@
             <!-- View Mode -->
             <div id="viewMode" class="{{ $profileEditHasErrors ? 'd-none' : '' }}">
                 <div class="profile-info">
-                    <p><i class="bi bi-envelope text-info" aria-hidden="true"></i> Email: {{ $user->email }}</p>
+                    <p><i class="bi bi-envelope" aria-hidden="true"></i> Email: {{ $user->email }}</p>
                     @unless ($isAdmin)
-                        <p><i class="bi bi-card-checklist text-success" aria-hidden="true"></i> Membership plan:
+                        <p><i class="bi bi-card-checklist" aria-hidden="true"></i> Membership plan:
                             {{ $user->membershipPlan?->name ?? 'No plan assigned' }}
                             @if ($user->membershipPlan)
                                 · {{ $user->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $user->membership_duration_months ?: 1) }}
@@ -45,17 +76,17 @@
                                 @endif
                             @endif
                         </p>
-                        <p><i class="bi bi-calendar-event text-success" aria-hidden="true"></i> Membership valid until:
+                        <p><i class="bi bi-calendar-event" aria-hidden="true"></i> Membership valid until:
                             {{ $user->membership_expires_at?->format('M d, Y') ?? 'Not active' }}
                         </p>
-                        <p><i class="bi bi-cash-coin text-warning" aria-hidden="true"></i> Cash payment:
+                        <p><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash payment:
                             {{ ucfirst($user->cash_payment_status ?? 'pending') }}
                         </p>
-                        <p><i class="bi bi-person text-warning" aria-hidden="true"></i> Gender:
+                        <p><i class="bi bi-person" aria-hidden="true"></i> Gender:
                             {{ $genders[$user->gender] ?? 'N/A' }}</p>
-                        <p><i class="bi bi-arrows-vertical text-success" aria-hidden="true"></i> Height:
+                        <p><i class="bi bi-arrows-vertical" aria-hidden="true"></i> Height:
                             {{ $user->height ?? 'N/A' }} cm</p>
-                        <p><i class="bi bi-speedometer2 text-danger" aria-hidden="true"></i> Weight:
+                        <p><i class="bi bi-speedometer2" aria-hidden="true"></i> Weight:
                             {{ $user->weight ?? 'N/A' }} kg</p>
                     @endunless
                 </div>

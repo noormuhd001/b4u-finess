@@ -13,7 +13,7 @@
     min-height: 100vh;
     background: var(--trainer-page);
     color: var(--trainer-ink);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 .trainer-topbar {
@@ -39,7 +39,7 @@
     align-items: center;
     gap: 10px;
     color: var(--trainer-ink);
-    font: 800 14px 'Oxanium', sans-serif;
+    font: 800 14px 'Inter', sans-serif;
     letter-spacing: .03em;
     text-decoration: none;
     white-space: nowrap;
@@ -56,7 +56,7 @@
     display: block;
     margin-top: 3px;
     color: var(--trainer-muted);
-    font: 700 9px 'Rajdhani', sans-serif;
+    font: 700 9px 'Inter', sans-serif;
     letter-spacing: .13em;
 }
 
@@ -167,7 +167,7 @@
 .trainer-profile-main h1 {
     margin: 0;
     color: var(--trainer-ink);
-    font: 800 clamp(25px, 3vw, 34px) 'Oxanium', sans-serif;
+    font: 800 clamp(25px, 3vw, 34px) 'Inter', sans-serif;
 }
 
 .trainer-page-heading p {
@@ -218,7 +218,7 @@
 
 .trainer-panel-heading h2 {
     margin: 0;
-    font: 750 17px 'Oxanium', sans-serif;
+    font: 750 17px 'Inter', sans-serif;
 }
 
 .trainer-panel-heading p {
@@ -252,7 +252,7 @@
 
 .trainer-member-main h3 {
     margin: 0 0 4px;
-    font: 700 14px 'Oxanium', sans-serif;
+    font: 700 14px 'Inter', sans-serif;
 }
 
 .trainer-member-main > span,
@@ -324,7 +324,7 @@
 
 .trainer-empty-state h3 {
     margin: 14px 0 5px;
-    font: 700 15px 'Oxanium', sans-serif;
+    font: 700 15px 'Inter', sans-serif;
 }
 
 .trainer-empty-state p {
@@ -470,7 +470,7 @@
 }
 
 .trainer-plan-date strong {
-    font: 800 14px 'Oxanium', sans-serif;
+    font: 800 14px 'Inter', sans-serif;
 }
 
 .trainer-plan-date span {
@@ -486,7 +486,7 @@
 .trainer-plan-copy h3,
 .trainer-plan-copy h4 {
     margin: 0 0 5px;
-    font: 700 13px 'Oxanium', sans-serif;
+    font: 700 13px 'Inter', sans-serif;
 }
 
 .trainer-plan-copy h4 {
@@ -568,7 +568,7 @@
 
 .trainer-login-card h1 {
     margin: 0;
-    font: 800 28px 'Oxanium', sans-serif;
+    font: 800 28px 'Inter', sans-serif;
 }
 
 .trainer-login-intro {

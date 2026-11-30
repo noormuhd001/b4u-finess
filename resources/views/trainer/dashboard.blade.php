@@ -7,7 +7,7 @@
         <div>
             <span class="trainer-eyebrow">YOUR COACHING SPACE</span>
             <h1>Welcome, {{ $trainer->name }}</h1>
-            <p>Review member progress and keep their daily training and nutrition guidance up to date.</p>
+            <p>Review member activity and keep their daily training and nutrition guidance up to date.</p>
         </div>
         <div class="trainer-member-count"><i class="bi bi-people"></i><span><strong>{{ number_format($members->total()) }}</strong> assigned {{ \Illuminate\Support\Str::plural('member', $members->total()) }}</span></div>
     </section>
@@ -26,7 +26,7 @@
                     </div>
                     <div class="trainer-member-meta">
                         <span>{{ $member->membershipPlan?->name ?? 'No plan' }}</span>
-                        <small>{{ number_format($member->progress_count) }} progress {{ \Illuminate\Support\Str::plural('entry', $member->progress_count) }}</small>
+                        <small>{{ number_format($member->progress_count) }} activity {{ \Illuminate\Support\Str::plural('entry', $member->progress_count) }}</small>
                     </div>
                     <a class="btn trainer-outline-btn" href="{{ route('trainer.members.show', $member) }}">Review member <i class="bi bi-arrow-right"></i></a>
                 </article>

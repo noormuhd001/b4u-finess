@@ -7,11 +7,11 @@
     <div class="page-heading">
         <div>
             <h1>{{ $user->name }}</h1>
-            <p>Account details and progress history for this user.</p>
+            <p>Account details and activity history for this user.</p>
         </div>
         <div class="page-heading-actions">
             @if ($user->id !== Auth::id())
-                <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their progress, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
+                <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their activity records, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-danger" type="submit"><i class="bi bi-trash"></i> Delete user</button>
@@ -53,6 +53,81 @@
             </div>
         </div>
     </section>
+
+    @if ((int) $user->role === 0 && $switchRequests->isNotEmpty())
+        <section class="admin-card mb-4">
+            <div class="admin-card-header">
+                <div>
+                    <h2>Renewal and switch requests</h2>
+                    <p>Confirm cash payment to activate the requested plan, or decline the request.</p>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                @foreach ($switchRequests as $switchRequest)
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 {{ $loop->first ? '' : 'border-top' }}">
+                        <div>
+                            <strong>{{ ucfirst($switchRequest->request_type) }}: {{ $switchRequest->current_plan_name ?? 'No current plan' }} <i class="bi bi-arrow-right mx-1"></i> {{ $switchRequest->requested_plan_name }}</strong>
+                            <div class="entity-meta">{{ $switchRequest->duration_months }} {{ \Illuminate\Support\Str::plural('month', $switchRequest->duration_months) }} · Cash amount ₹{{ number_format((float) $switchRequest->quoted_amount, 2) }} · Requested {{ $switchRequest->created_at->format('M d, Y') }}</div>
+                            <span class="state-badge {{ $switchRequest->status === 'pending' ? 'inactive' : '' }} mt-2">{{ ucfirst($switchRequest->status) }}</span>
+                            @if ($switchRequest->status === 'approved')
+                                <p class="entity-meta mt-2 mb-0">Cash payment confirmed; membership activated {{ $switchRequest->reviewed_at?->format('M d, Y') }}.</p>
+                            @elseif ($switchRequest->status !== 'pending')
+                                <p class="entity-meta mt-2 mb-0">Reviewed {{ $switchRequest->reviewed_at?->format('M d, Y') }}{{ $switchRequest->reviewer ? ' by '.$switchRequest->reviewer->name : '' }}.</p>
+                            @endif
+                        </div>
+                        @if ($switchRequest->status === 'pending')
+                            <div class="d-flex gap-2">
+                                <form method="POST" action="{{ route('admin.user-management.membership-switch.review', [$user, $switchRequest]) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="rejected">
+                                    <button class="admin-btn admin-btn-light" type="submit">Decline</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.user-management.membership-switch.review', [$user, $switchRequest]) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="approved">
+                                    <button class="admin-btn" type="submit">Confirm cash &amp; activate</button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ((int) $user->role === 0)
+        <section class="admin-card mb-4">
+            <div class="admin-card-header">
+                <div>
+                    <h2>Membership purchase history</h2>
+                    <p>Cash payments confirmed for {{ $user->name }}.</p>
+                </div>
+                <span class="soft-badge">{{ $membershipHistory->count() }} records</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table">
+                    <thead><tr><th>Type</th><th>Plan</th><th>Purchased</th><th>Coverage starts</th><th>Valid through</th><th>Duration</th><th>Original</th><th>Discount</th><th>Paid</th></tr></thead>
+                    <tbody>
+                        @forelse ($membershipHistory as $record)
+                            <tr>
+                                <td>{{ ucfirst($record->event_type) }}</td>
+                                <td>{{ $record->plan_name }}</td>
+                                <td>{{ $record->purchased_at?->format('M d, Y') }}</td>
+                                <td>{{ $record->starts_at?->format('M d, Y') }}</td>
+                                <td>{{ $record->expires_at?->format('M d, Y') ?? '—' }}</td>
+                                <td>{{ $record->duration_months }} {{ \Illuminate\Support\Str::plural('month', $record->duration_months) }}</td>
+                                <td>₹{{ number_format((float) ($record->original_price ?? 0), 2) }}</td>
+                                <td>₹{{ number_format((float) ($record->discount_amount ?? 0), 2) }}{{ $record->offer_title ? ' · '.$record->offer_title : '' }}</td>
+                                <td><strong>₹{{ number_format((float) ($record->final_price ?? 0), 2) }}</strong></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="9" class="table-empty">No confirmed membership payments yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
 
     @if ((int) $user->role === 0)
         <section class="admin-card mb-4">
@@ -152,7 +227,7 @@
     <section class="admin-card">
         <div class="admin-card-header">
             <div>
-                <h2>Progress history</h2>
+                <h2>Activity history</h2>
                 <p>{{ number_format($progress->total()) }} workout check-ins recorded for {{ $user->name }}.</p>
             </div>
         </div>
@@ -169,7 +244,7 @@
                             <td>
                                 <div class="table-actions justify-content-end">
                                     <button class="icon-action" type="button" title="View workout sets" aria-label="View workout sets for {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="collapse" data-bs-target="#userProgressLogs{{ $entry->id }}" aria-expanded="false"><i class="bi bi-list-ul"></i></button>
-                                    <button class="icon-action" type="button" title="Edit progress" aria-label="Edit progress from {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="modal" data-bs-target="#editUserProgress{{ $entry->id }}"><i class="bi bi-pencil"></i></button>
+                                    <button class="icon-action" type="button" title="Edit activity" aria-label="Edit activity from {{ $entry->workout_on?->format('M d, Y') }}" data-bs-toggle="modal" data-bs-target="#editUserProgress{{ $entry->id }}"><i class="bi bi-pencil"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -204,7 +279,7 @@
                         </tr>
 
                     @empty
-                        <tr><td colspan="5" class="table-empty"><i class="bi bi-clipboard2-pulse"></i>No progress records are available for this user.</td></tr>
+                        <tr><td colspan="5" class="table-empty"><i class="bi bi-clipboard2-pulse"></i>No activity records are available for this user.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -218,12 +293,12 @@
                 <form class="modal-content" method="POST" action="{{ route('admin.progress.update', $entry->id) }}">
                     @csrf
                     @method('PUT')
-                    <div class="modal-header"><div><h2 class="modal-title" id="editUserProgressTitle{{ $entry->id }}">Edit progress record</h2><p class="text-secondary small mb-0 mt-1">{{ $user->name }} · #{{ $entry->id }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                    <div class="modal-header"><div><h2 class="modal-title" id="editUserProgressTitle{{ $entry->id }}">Edit activity record</h2><p class="text-secondary small mb-0 mt-1">{{ $user->name }} · #{{ $entry->id }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                     <div class="modal-body">
                         <div class="mb-3"><label class="admin-form-label" for="progress-weight{{ $entry->id }}">Current weight (kg)</label><input class="form-control admin-form-control" id="progress-weight{{ $entry->id }}" name="current_weight" type="number" step="0.1" min="0" value="{{ $entry->current_weight }}" required></div>
                         <div class="mb-3"><label class="admin-form-label" for="progress-date{{ $entry->id }}">Workout date</label><input class="form-control admin-form-control" id="progress-date{{ $entry->id }}" name="workout_on" type="date" value="{{ $entry->workout_on?->format('Y-m-d') }}" required></div>
                         <div><label class="admin-form-label" for="progress-calories{{ $entry->id }}">Calories burned</label><input class="form-control admin-form-control" id="progress-calories{{ $entry->id }}" name="avg_kcal_burned" type="number" step="1" min="0" value="{{ $entry->avg_kcal_burned }}" required></div>
-                        <p class="entity-meta mt-3">This adjusts the progress summary only; individual workout sets remain unchanged.</p>
+                        <p class="entity-meta mt-3">This adjusts the activity summary only; individual workout sets remain unchanged.</p>
                     </div>
                     <div class="modal-footer"><button type="button" class="admin-btn admin-btn-light" data-bs-dismiss="modal">Cancel</button><button class="admin-btn" type="submit">Save changes</button></div>
                 </form>
@@ -244,7 +319,7 @@
                                 <div class="col-6"><label class="admin-form-label" for="log-weight{{ $log->id }}">Weight (kg)</label><input class="form-control admin-form-control" id="log-weight{{ $log->id }}" name="weight" type="number" step="0.1" min="0" max="1000" value="{{ $log->weight }}" required></div>
                                 <div class="col-6"><label class="admin-form-label" for="log-kcal{{ $log->id }}">Calories</label><input class="form-control admin-form-control" id="log-kcal{{ $log->id }}" name="kcal_burned" type="number" step="0.1" min="0" value="{{ $log->kcal_burned }}" required></div>
                             </div>
-                            <p class="entity-meta mt-3">The progress summary will be recalculated using all recorded sets.</p>
+                            <p class="entity-meta mt-3">The activity summary will be recalculated using all recorded sets.</p>
                         </div>
                         <div class="modal-footer"><button type="button" class="admin-btn admin-btn-light" data-bs-dismiss="modal">Cancel</button><button class="admin-btn" type="submit">Save set</button></div>
                     </form>
