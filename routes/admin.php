@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\MembershipPlanController;
 use App\Http\Controllers\Admin\MembershipOfferController;
 use App\Http\Controllers\Admin\ProgressController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\RenewalFollowUpController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Profile\PasswordUpdateController;
 use App\Http\Controllers\Admin\TrainerManagementController;
 use App\Http\Controllers\Admin\UserManagementController;
@@ -17,6 +19,10 @@ Route::middleware(['auth', 'activeUser', 'Admin', 'preventHistory'])->group(func
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/attendance', [AttendanceManagementController::class, 'index'])->name('attendance.index');
+        Route::get('/renewals', [RenewalFollowUpController::class, 'index'])->name('renewals.index');
+        Route::post('/renewals/settings', [RenewalFollowUpController::class, 'updateInactiveDays'])->name('renewals.settings');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export/{type}', [ReportController::class, 'export'])->name('reports.export');
         Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
         Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', PasswordUpdateController::class)->name('profile.password.update');

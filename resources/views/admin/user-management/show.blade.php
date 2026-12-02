@@ -10,7 +10,11 @@
             <p>Account details and activity history for this user.</p>
         </div>
         <div class="page-heading-actions">
-            @if ($user->id !== Auth::id())
+            @if ((int) Auth::user()->role === 1 && $user->id !== Auth::id())
+                <form method="POST" action="{{ route('admin.user-management.status', $user) }}" data-confirm-title="{{ $user->status ? 'Pause account' : 'Resume account' }}" data-confirm-message="{{ $user->status ? 'Pause' : 'Resume' }} {{ $user->name }}'s account? Paused accounts cannot sign in." data-confirm-label="{{ $user->status ? 'Pause account' : 'Resume account' }}">
+                    @csrf @method('PATCH')<input type="hidden" name="status" value="{{ $user->status ? 0 : 1 }}">
+                    <button class="admin-btn admin-btn-light" type="submit"><i class="bi bi-{{ $user->status ? 'pause-circle' : 'play-circle' }}"></i> {{ $user->status ? 'Pause account' : 'Resume account' }}</button>
+                </form>
                 <form method="POST" action="{{ route('admin.user-management.destroy', $user) }}" data-confirm-title="Delete user" data-confirm-message="Permanently delete {{ $user->name }} and their activity records, badge awards, and attendance history?" data-confirm-label="Delete user" data-confirm-variant="danger">
                     @csrf
                     @method('DELETE')
@@ -33,7 +37,7 @@
             <p>{{ $user->email }}</p>
             <div class="d-flex flex-wrap gap-2">
                 <span class="role-badge">{{ $user->formatted_role_name }}</span>
-                <span class="state-badge {{ $user->status ? '' : 'inactive' }}">{{ $user->status ? 'Active account' : 'Inactive account' }}</span>
+                <span class="state-badge {{ $user->status ? '' : 'inactive' }}">{{ $user->status ? 'Active account' : 'Paused account' }}</span>
                 <span class="soft-badge">Plan: {{ $user->membershipPlan?->name ?? 'Not assigned' }}</span>
                 @if ($user->membershipPlan)
                     <span class="soft-badge">{{ $user->membership_duration_months ?: 1 }} {{ \Illuminate\Support\Str::plural('month', $user->membership_duration_months ?: 1) }} · ₹{{ number_format((float) ($user->membership_final_price ?? ($user->membershipPlan->price * ($user->membership_duration_months ?: 1))), 2) }}</span>
@@ -44,7 +48,7 @@
                 <span class="state-badge {{ $user->cash_payment_status === 'received' ? '' : 'inactive' }}">Cash payment {{ $user->cash_payment_status ?? 'pending' }}</span>
                 @if ($user->membership_expires_at)
                     <span class="state-badge {{ $user->membership_expires_at->isFuture() ? '' : 'inactive' }}">
-                        {{ $user->membership_expires_at->isFuture() ? 'Valid until' : 'Expired' }} {{ $user->membership_expires_at->format('M d, Y') }}
+                        {{ $user->membership_expires_at->isFuture() ? 'Expires' : 'Expired' }} {{ $user->membership_expires_at->format('M d, Y') }}
                     </span>
                 @endif
                 <span class="soft-badge">{{ number_format($attendanceCount) }} gym {{ \Illuminate\Support\Str::plural('visit', $attendanceCount) }}</span>
@@ -106,7 +110,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table admin-table">
-                    <thead><tr><th>Type</th><th>Plan</th><th>Purchased</th><th>Coverage starts</th><th>Valid through</th><th>Duration</th><th>Original</th><th>Discount</th><th>Paid</th></tr></thead>
+                    <thead><tr><th>Type</th><th>Plan</th><th>Purchased</th><th>Coverage starts</th><th>Expires</th><th>Duration</th><th>Original</th><th>Discount</th><th>Paid</th></tr></thead>
                     <tbody>
                         @forelse ($membershipHistory as $record)
                             <tr>

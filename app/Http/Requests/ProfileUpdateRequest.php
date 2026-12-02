@@ -22,6 +22,7 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->user()->getAuthIdentifier()),
             ],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s().-]{7,30}$/'],
             'gender' => [
                 'nullable',
                 // Rule::in(array_keys(config('constant.gender'))), // integer keys from config

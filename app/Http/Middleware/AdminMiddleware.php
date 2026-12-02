@@ -16,9 +16,20 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check() || Auth::user()->role !== 1) {
+        if (!Auth::check()) {
             return redirect()->route('login')->with('error', 'Access denied.');
         }
-        return $next($request);
+
+        $user = Auth::user();
+        if ((int) $user->role === 1) {
+            return $next($request);
+        }
+
+        $frontDeskReadRoutes = ['admin.dashboard', 'admin.attendance.index', 'admin.renewals.index', 'admin.user-management.index', 'admin.user-management.show'];
+        if ((int) $user->role === 3 && $request->isMethod('get') && $request->routeIs(...$frontDeskReadRoutes)) {
+            return $next($request);
+        }
+
+        abort(403, 'Access denied.');
     }
 }

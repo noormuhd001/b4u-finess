@@ -5,10 +5,11 @@
 
 @section('content')
     @php
-        $profileEditHasErrors = $errors->hasAny(['profile_picture', 'name', 'email', 'gender', 'height', 'weight', 'goal']);
+        $profileEditHasErrors = $errors->hasAny(['profile_picture', 'name', 'email', 'phone', 'gender', 'height', 'weight', 'goal']);
         $profileCompletionFields = $isAdmin ? [] : [
             'Name' => filled($user->name),
             'Email address' => filled($user->email),
+            'WhatsApp number' => filled($user->phone),
             'Profile photo' => filled($user->image),
             'Gender' => filled($user->gender) && array_key_exists((string) $user->gender, $genders),
             'Height' => filled($user->height),
@@ -65,6 +66,7 @@
             <div id="viewMode" class="{{ $profileEditHasErrors ? 'd-none' : '' }}">
                 <div class="profile-info">
                     <p><i class="bi bi-envelope" aria-hidden="true"></i> Email: {{ $user->email }}</p>
+                    <p><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp: {{ $user->phone ?? 'Not provided' }}</p>
                     @unless ($isAdmin)
                         <p><i class="bi bi-card-checklist" aria-hidden="true"></i> Membership plan:
                             {{ $user->membershipPlan?->name ?? 'No plan assigned' }}
@@ -130,6 +132,15 @@
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    <!-- WhatsApp number -->
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp number</label>
+                        <input type="tel" name="phone" class="form-control @error('phone') is-invalid @enderror"
+                            value="{{ old('phone', $user->phone) }}" maxlength="30" placeholder="Include country code, e.g. +91 98765 43210">
+                        <small class="form-text text-muted">Used by gym staff to open a prefilled renewal message in WhatsApp.</small>
+                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     @unless ($isAdmin)

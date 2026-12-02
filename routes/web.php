@@ -47,7 +47,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 include __DIR__ . '/admin.php';
 include __DIR__ . '/trainer.php';
-Route::prefix('')->middleware('auth', 'activeUser', 'preventHistory')->group(function () {
+Route::prefix('')->middleware('auth', 'activeUser', 'memberAccount', 'preventHistory')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('activeMembership')->name('attendance.index');
     Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');

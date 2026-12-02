@@ -38,7 +38,7 @@
             <div class="stat-card">
                 <div class="stat-top"><span class="stat-label">Inactive members</span><span class="stat-icon"><i class="bi bi-person-exclamation"></i></span></div>
                 <div class="stat-value">{{ number_format($inactiveMembers->total()) }}</div>
-                <div class="stat-note">Active paid memberships with no visit in 30+ days</div>
+                <div class="stat-note">Active paid memberships with no visit in {{ $inactiveDays }}+ days</div>
             </div>
         </div>
     </div>
@@ -71,7 +71,7 @@
 
     <section class="admin-card">
         <div class="admin-card-header">
-            <div><h2>Members to follow up</h2><p>Active paid members with no recorded gym visit in the last 30 days.</p></div>
+            <div><h2>Members to follow up</h2><p>Active paid members with no recorded gym visit in the last {{ $inactiveDays }} days.</p></div>
         </div>
         <div class="table-responsive">
             <table class="table admin-table">
