@@ -39,7 +39,7 @@ class AuthController extends Controller
                 $request->session()->regenerate();
                 $user = Auth::user();
 
-                if ($user->role == 1) {
+                if (in_array((int) $user->role, [1, 3], true)) {
                     return redirect()->route('admin.dashboard');
                 } else {
                     return redirect()->route('dashboard');

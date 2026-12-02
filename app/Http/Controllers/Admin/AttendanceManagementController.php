@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use App\Models\SystemSetting;
 
 class AttendanceManagementController extends Controller
 {
@@ -41,6 +42,7 @@ class AttendanceManagementController extends Controller
                 ->count('user_id'),
         ];
 
+        $inactiveDays = (int) SystemSetting::getValue('inactive_member_days', '30');
         $inactiveMembers = User::query()
             ->with('membershipPlan')
             ->where('role', 0)
@@ -49,7 +51,7 @@ class AttendanceManagementController extends Controller
             ->whereNotNull('membership_expires_at')
             ->where('membership_expires_at', '>', now())
             ->whereDoesntHave('attendanceRecords', function ($attendanceQuery) {
-                $attendanceQuery->where('checked_in_at', '>=', now()->subDays(30));
+                $attendanceQuery->where('checked_in_at', '>=', now()->subDays($inactiveDays));
             })
             ->withMax('attendanceRecords', 'checked_in_at')
             ->orderBy('attendance_records_max_checked_in_at')
@@ -62,7 +64,8 @@ class AttendanceManagementController extends Controller
             'period',
             'rangeStart',
             'rangeEnd',
-            'inactiveMembers'
+            'inactiveMembers',
+            'inactiveDays'
         ));
     }
 }

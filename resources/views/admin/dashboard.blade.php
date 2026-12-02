@@ -13,14 +13,21 @@
             <a class="admin-btn admin-btn-light" href="{{ route('admin.user-management.index') }}">
                 <i class="bi bi-people"></i> Manage users
             </a>
-            <a class="admin-btn" href="{{ route('admin.workouts.index') }}">
+            @if ((int) Auth::user()->role === 1)<a class="admin-btn" href="{{ route('admin.workouts.index') }}">
                 <i class="bi bi-plus-lg"></i> Manage workouts
-            </a>
+            </a>@endif
         </div>
     </div>
 
     <div class="row g-3 mb-4">
+        @if ((int) Auth::user()->role === 1)
         <div class="col-6 col-xl">
+            <a class="text-decoration-none" href="{{ route('admin.reports.index') }}"><div class="stat-card"><div class="stat-top"><span class="stat-label">Revenue this month</span><span class="stat-icon"><i class="bi bi-currency-rupee"></i></span></div><div class="stat-value">₹{{ number_format((float) $stats['monthly_revenue'], 2) }}</div><div class="stat-note">Recorded membership payments</div></div></a>
+        </div>
+        <div class="col-6 col-xl"><div class="stat-card"><div class="stat-top"><span class="stat-label">New members this month</span><span class="stat-icon"><i class="bi bi-person-plus"></i></span></div><div class="stat-value">{{ number_format($stats['new_joins']) }}</div><div class="stat-note">Member accounts created</div></div></div>
+        <div class="col-6 col-xl"><a class="text-decoration-none" href="{{ route('admin.renewals.index') }}"><div class="stat-card"><div class="stat-top"><span class="stat-label">Expiring soon</span><span class="stat-icon"><i class="bi bi-hourglass-split"></i></span></div><div class="stat-value">{{ number_format($stats['expiring_soon']) }}</div><div class="stat-note">Paid memberships expiring in 30 days</div></div></a></div>
+        @endif
+        @if ((int) Auth::user()->role === 1)<div class="col-6 col-xl">
             <a class="text-decoration-none" href="{{ route('admin.user-management.index') }}">
                 <div class="stat-card">
                     <div class="stat-top"><span class="stat-label">Total users</span><span class="stat-icon"><i class="bi bi-people"></i></span></div>
@@ -28,8 +35,8 @@
                     <div class="stat-note">{{ number_format($stats['active_users']) }} active accounts</div>
                 </div>
             </a>
-        </div>
-        <div class="col-6 col-xl">
+        </div>@endif
+        @if ((int) Auth::user()->role === 1)<div class="col-6 col-xl">
             <a class="text-decoration-none" href="{{ route('admin.workouts.index') }}">
                 <div class="stat-card">
                     <div class="stat-top"><span class="stat-label">Workout library</span><span class="stat-icon"><i class="bi bi-activity"></i></span></div>
@@ -46,7 +53,7 @@
                     <div class="stat-note">Rewards in your program</div>
                 </div>
             </a>
-        </div>
+        </div>@endif
         <div class="col-6 col-xl">
             <a class="text-decoration-none" href="{{ route('admin.attendance.index', ['period' => 'daily']) }}">
                 <div class="stat-card">
@@ -61,7 +68,7 @@
                 <div class="stat-card">
                     <div class="stat-top"><span class="stat-label">Members to follow up</span><span class="stat-icon"><i class="bi bi-person-exclamation"></i></span></div>
                     <div class="stat-value">{{ number_format($stats['inactive_members']) }}</div>
-                    <div class="stat-note">No visits in the past 30 days</div>
+                    <div class="stat-note">No visits in the past {{ $inactiveDays }} days</div>
                 </div>
             </a>
         </div>

@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'activeUser' => \App\Http\Middleware\ActiveUserMiddleware::class,
             'activeMembership' => \App\Http\Middleware\ActiveMembershipMiddleware::class,
             'activeTrainer' => \App\Http\Middleware\EnsureActiveTrainer::class,
+            'memberAccount' => \App\Http\Middleware\EnsureMemberAccount::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('trainer*')
             ? route('trainer.login')

@@ -21,6 +21,7 @@ class UserManagementController extends Controller
         $search = $request->string('search')->trim()->toString();
         $users = User::query()
             ->whereKeyNot(Auth::id())
+            ->when((int) Auth::user()->role === 3, fn ($query) => $query->where('role', 0))
             ->with('membershipPlan')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
@@ -32,10 +33,11 @@ class UserManagementController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        $scope = (int) Auth::user()->role === 3 ? fn ($query) => $query->where('role', 0) : fn ($query) => $query;
         $counts = [
-            'all' => User::count(),
-            'active' => User::where('status', true)->count(),
-            'admins' => User::where('role', 1)->count(),
+            'all' => $scope(User::query())->count(),
+            'active' => $scope(User::where('status', true))->count(),
+            'admins' => (int) Auth::user()->role === 3 ? 0 : User::where('role', 1)->count(),
         ];
         $membershipPlans = MembershipPlan::orderBy('name')->get();
 
@@ -44,6 +46,14 @@ class UserManagementController extends Controller
 
     public function show(User $user)
     {
+        if ((int) Auth::user()->role === 3) {
+            abort_unless((int) $user->role === 0, 404);
+            $user->load('membershipPlan');
+            $lastAttendance = $user->attendanceRecords()->latest('checked_in_at')->first();
+
+            return view('admin.user-management.front-desk-show', compact('user', 'lastAttendance'));
+        }
+
         $user->load(['membershipPlan', 'trainer']);
         $canAssignTrainer = $user->canBeAssignedTrainer();
         $trainers = $canAssignTrainer ? Trainer::orderBy('name')->get() : collect();
@@ -84,6 +94,7 @@ class UserManagementController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s().-]{7,30}$/'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', Rule::in(array_keys(config('constant.role')))],
             'membership_plan_id' => ['nullable', 'integer', Rule::exists('membership_plans', 'id')],
@@ -99,6 +110,7 @@ class UserManagementController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9\s().-]{7,30}$/'],
             'role' => ['required', Rule::in(array_keys(config('constant.role')))],
             'membership_plan_id' => ['nullable', 'integer', Rule::exists('membership_plans', 'id')],
             'membership_duration_months' => ['nullable', 'integer', Rule::in([1, 3, 6, 12])],
@@ -309,6 +321,11 @@ class UserManagementController extends Controller
         if ($user->is(Auth::user())) {
             return redirect()->route('admin.user-management.index')
                 ->with('error', 'You cannot delete your own administrator account.');
+        }
+
+        if ($user->membershipHistory()->exists()) {
+            return redirect()->route('admin.user-management.show', $user)
+                ->with('error', 'This account has payment history and cannot be deleted. Pause the account to preserve its records.');
         }
 
         $image = $user->image;
