@@ -21,7 +21,7 @@
                         <small class="dashboard-membership-dates">
                             Purchased: {{ $userData->membership_started_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
                             <span aria-hidden="true">·</span>
-                            Valid until: {{ $userData->membership_expires_at?->format('M d, Y') ?? 'Pending payment confirmation' }}
+                            Valid until: {{ $userData->membership_expires_at?->format('d/m/Y') ?? 'Pending payment confirmation' }}
                         </small>
                     </span>
                     <span class="dashboard-payment-status {{ ($userData->cash_payment_status ?? 'pending') === 'received' ? 'is-received' : 'is-pending' }}">
@@ -62,7 +62,10 @@
                             @endif
                             <div class="trainer-contact-links">
                                 @if ($userData->trainer->email)<a href="mailto:{{ $userData->trainer->email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ $userData->trainer->email }}</a>@endif
-                                @if ($userData->trainer->phone)<a href="tel:{{ $userData->trainer->phone }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ $userData->trainer->phone }}</a>@endif
+                                @if ($userData->trainer->phone)
+                                    <a href="https://wa.me/{{ preg_replace('/\D+/', '', $userData->trainer->phone) }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i>Message trainer on WhatsApp</a>
+                                    <a href="tel:{{ $userData->trainer->phone }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ $userData->trainer->phone }}</a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -119,10 +122,7 @@
             @if ($checkedInToday)
                 <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">View attendance</a>
             @elseif ($userData->hasActiveMembership())
-                <form method="POST" action="{{ route('attendance.check-in') }}">
-                    @csrf
-                    <button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check in now</button>
-                </form>
+                <a href="{{ route('attendance.index') }}" class="btn btn-primary"><i class="bi bi-geo-alt"></i> Check in at front desk</a>
             @else
                 <a href="{{ route('membership.index') }}" class="btn btn-outline-secondary">View membership status</a>
             @endif
@@ -215,7 +215,7 @@
                                 <div class="d-flex align-items-center gap-3 min-w-0">
                                     <span class="rank-circle {{ $index < 3 ? 'highlight' : '' }}">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
                                     <div class="text-truncate">
-                                        <strong class="d-block text-truncate">{{ $record->user_name ?? 'Member' }}</strong>
+                                        <strong class="d-block text-truncate">{{ collect(explode(' ', trim($record->user_name ?? 'Member')))->filter()->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('') }}</strong>
                                         <small class="text-muted">{{ $record->workout_name ?? 'Workout' }} · {{ $record->set_number }} × {{ $record->reps }}</small>
                                     </div>
                                 </div>

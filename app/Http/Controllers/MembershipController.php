@@ -15,6 +15,7 @@ class MembershipController extends Controller
         abort_unless((int) $user->role === 0, 403);
 
         $user->load(['membershipPlan', 'membershipOffer']);
+        $user->loadMissing('trainer');
         $historyFilters = $request->validate([
             'purchased_from' => ['nullable', 'date'],
             'purchased_to' => ['nullable', 'date', 'after_or_equal:purchased_from'],

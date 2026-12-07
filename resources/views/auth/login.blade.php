@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    <script src="{{ asset('js/password-visibility.js') }}" defer></script>
 </head>
 
 <body class="auth-page d-flex align-items-center justify-content-center login-container">
@@ -26,7 +27,7 @@
                     <p>Your next personal best starts here. Sign in to continue your journey.</p>
                 </div>
 
-                <form method="post" action="{{ route('login.post') }}">
+                <form method="post" action="{{ route('login.post') }}" aria-label="Member sign in">
                     @csrf
 
                     @if (session('success'))
@@ -39,7 +40,7 @@
 
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control rounded-3 @error('email') is-invalid @enderror" id="email" placeholder="Enter your email" value="{{ old('email') }}">
+                        <input type="email" name="email" class="form-control rounded-3 @error('email') is-invalid @enderror" id="email" placeholder="Enter your email" value="{{ old('email') }}" autocomplete="username">
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -47,7 +48,7 @@
 
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control rounded-3 @error('password') is-invalid @enderror" id="password" placeholder="Enter your password">
+                        <input type="password" name="password" class="form-control rounded-3 @error('password') is-invalid @enderror" id="password" placeholder="Enter your password" autocomplete="current-password" required>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

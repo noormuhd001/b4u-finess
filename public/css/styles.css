@@ -54,8 +54,8 @@ body.user-app {
     position: sticky;
     top: 0;
     z-index: 1030;
-    min-height: 84px;
-    padding: 11px 0;
+    min-height: 68px;
+    padding: 7px 0;
     border-bottom: 1px solid rgba(255, 255, 255, .2);
     border-radius: 0;
     background: #c6283d;
@@ -72,8 +72,8 @@ body.user-app {
 }
 
 .navbar-custom .navbar-brand img {
-    width: 54px !important;
-    height: 54px;
+    width: 42px !important;
+    height: 42px;
     padding: 0;
     border-radius: 12px;
     background: transparent;
@@ -93,7 +93,7 @@ body.user-app {
 
 .navbar-custom .nav-link {
     position: relative;
-    padding: 12px 15px !important;
+    padding: 9px 13px !important;
     border-radius: 10px;
     color: rgba(255, 255, 255, .88);
     font-size: 14px;
@@ -1092,12 +1092,12 @@ body.dark-mode.user-app {
     }
 
     .navbar-custom {
-        min-height: 72px;
+        min-height: 60px;
     }
 
     .navbar-custom .navbar-brand img {
-        width: 46px !important;
-        height: 46px;
+        width: 38px !important;
+        height: 38px;
     }
 
     .user-page-heading {

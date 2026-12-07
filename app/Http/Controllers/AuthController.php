@@ -239,10 +239,10 @@ class AuthController extends Controller
                 return back()->with('error', 'If the email is registered with us, we will send a link to reset the password.');
             }
 
-            $token = Str::random(60);
+            $token = Str::random(64);
             User::where('email', $email)
                 ->update([
-                    'forgot_token' => $token,
+                    'forgot_token' => hash('sha256', $token),
                     'expires_at' => now()->addMinutes(5),
                     'updated_at' => now(),
                 ]);
@@ -262,7 +262,11 @@ class AuthController extends Controller
     public function resetPassword($token)
     {
         try {
-            $user = User::where('forgot_token', $token)->first();
+            $user = User::where('forgot_token', hash('sha256', $token))->first();
+            if (! $user) {
+                $user = User::where('forgot_token', $token)->first();
+                if ($user) $user->update(['forgot_token' => hash('sha256', $token)]);
+            }
             if (! $user || $user->expires_at < now()) {
                 return redirect()->route('forgotPassword')->with('error', 'This password reset link is invalid or has expired. Please request a new one.');
             }
@@ -279,7 +283,10 @@ class AuthController extends Controller
     {
         try {
             $token = $request->input('token');
-            $user = User::where('forgot_token', $token)->first();
+            $user = User::where('forgot_token', hash('sha256', $token))->first();
+            if (! $user) {
+                $user = User::where('forgot_token', $token)->first();
+            }
 
             if (! $user || $user->expires_at < now()) {
                 return redirect()->route('forgotPassword')->with('error', 'This password reset link is invalid or has expired. Please request a new one.');

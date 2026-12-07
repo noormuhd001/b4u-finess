@@ -15,6 +15,8 @@ class EnsureActiveTrainer
 
         if (! $trainer->is_active) {
             Auth::guard('trainer')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect()->route('trainer.login')
                 ->withErrors(['email' => 'This trainer account has been deactivated.']);

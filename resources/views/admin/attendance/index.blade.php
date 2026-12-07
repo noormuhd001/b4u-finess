@@ -9,13 +9,12 @@
             <h1>Gym attendance</h1>
             <p>Review check-ins and follow up with active members who have not visited recently.</p>
         </div>
-        <form method="GET" action="{{ route('admin.attendance.index') }}" class="attendance-period-filter">
-            <label for="attendance-period">Report period</label>
-            <select id="attendance-period" name="period" class="form-select admin-form-control" onchange="this.form.submit()">
-                <option value="daily" @selected($period === 'daily')>Today</option>
-                <option value="weekly" @selected($period === 'weekly')>This week</option>
-                <option value="monthly" @selected($period === 'monthly')>This month</option>
-            </select>
+        <form method="GET" action="{{ route('admin.attendance.index') }}" class="d-flex flex-wrap align-items-end gap-2">
+            <div><label class="admin-form-label" for="attendance-period">Quick range</label><select id="attendance-period" name="period" class="form-select admin-form-control" onchange="this.form.elements.namedItem('from').value=''; this.form.elements.namedItem('to').value=''; this.form.submit()"><option value="daily" @selected($period === 'daily')>Today</option><option value="weekly" @selected($period === 'weekly')>This week</option><option value="monthly" @selected($period === 'monthly')>This month</option></select></div>
+            <div><label class="admin-form-label" for="attendance-from">From</label><input class="form-control admin-form-control" id="attendance-from" name="from" type="date" value="{{ request('from', $rangeStart->toDateString()) }}"></div>
+            <div><label class="admin-form-label" for="attendance-to">To</label><input class="form-control admin-form-control" id="attendance-to" name="to" type="date" value="{{ request('to', $rangeEnd->toDateString()) }}"></div>
+            <button class="admin-btn" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+            <a class="admin-btn admin-btn-light" href="{{ route('admin.reports.export', ['type' => 'attendance', 'from' => $rangeStart->toDateString(), 'to' => $rangeEnd->toDateString()]) }}"><i class="bi bi-download"></i> Export CSV</a>
         </form>
     </div>
 

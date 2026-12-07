@@ -16,6 +16,8 @@ class AttendanceManagementController extends Controller
     {
         $validated = $request->validate([
             'period' => ['nullable', Rule::in(['daily', 'weekly', 'monthly'])],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
         $period = $validated['period'] ?? 'daily';
         $rangeStart = match ($period) {
@@ -28,6 +30,8 @@ class AttendanceManagementController extends Controller
             'monthly' => Carbon::now()->endOfMonth(),
             default => Carbon::today()->endOfDay(),
         };
+        if (! empty($validated['from'])) $rangeStart = Carbon::parse($validated['from'])->startOfDay();
+        if (! empty($validated['to'])) $rangeEnd = Carbon::parse($validated['to'])->endOfDay();
 
         $records = AttendanceRecord::with('user:id,name,email')
             ->whereBetween('checked_in_at', [$rangeStart, $rangeEnd])
@@ -50,7 +54,7 @@ class AttendanceManagementController extends Controller
             ->where('cash_payment_status', 'received')
             ->whereNotNull('membership_expires_at')
             ->where('membership_expires_at', '>', now())
-            ->whereDoesntHave('attendanceRecords', function ($attendanceQuery) {
+            ->whereDoesntHave('attendanceRecords', function ($attendanceQuery) use ($inactiveDays) {
                 $attendanceQuery->where('checked_in_at', '>=', now()->subDays($inactiveDays));
             })
             ->withMax('attendanceRecords', 'checked_in_at')

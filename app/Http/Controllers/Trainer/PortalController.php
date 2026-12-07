@@ -96,6 +96,7 @@ class PortalController extends Controller
             ]);
         }
 
+        Auth::guard('trainer')->logoutOtherDevices($validated['current_password']);
         $trainer->update(['password' => $validated['password']]);
 
         return redirect()->route('trainer.dashboard')->with('success', 'Your password has been updated.');

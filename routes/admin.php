@@ -15,7 +15,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\WorkoutManagementController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'activeUser', 'Admin', 'preventHistory'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'activeUser', 'Admin', 'preventHistory'])->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/attendance', [AttendanceManagementController::class, 'index'])->name('attendance.index');
@@ -43,6 +43,8 @@ Route::middleware(['auth', 'activeUser', 'Admin', 'preventHistory'])->group(func
         Route::prefix('user-management')->name('user-management.')->group(function () {
             Route::get('/index', [UserManagementController::class, 'index'])->name('index');
             Route::get('/{user}', [UserManagementController::class, 'show'])->name('show');
+            Route::get('/{user}/attendance.pdf', [UserManagementController::class, 'exportAttendancePdf'])->name('attendance.pdf');
+            Route::post('/{user}/check-in', [UserManagementController::class, 'frontDeskCheckIn'])->middleware('throttle:20,1')->name('check-in');
             Route::post('/index', [UserManagementController::class, 'store'])->name('store');
             Route::put('/{user}', [UserManagementController::class, 'update'])->name('update');
             Route::patch('/{user}/status', [UserManagementController::class, 'updateStatus'])->name('status');

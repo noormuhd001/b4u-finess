@@ -53,6 +53,9 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'registration_otp_hash',
+        'registration_otp_expires_at',
+        'forgot_token',
+        'expires_at',
     ];
 
     protected $appends = ['formatted_role_name'];
@@ -66,6 +69,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'expires_at' => 'datetime',
             'password' => 'hashed',
             'role' => 'integer',
             'status' => 'boolean',

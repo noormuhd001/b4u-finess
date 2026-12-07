@@ -9,8 +9,10 @@
         $membershipStatus = $isMembershipActive ? 'Active' : ($isPaymentReceived ? 'Expired' : 'Payment pending');
         $pendingSwitchRequest = $switchRequests->firstWhere('status', 'pending');
         $latestPurchase = $history->first();
-        $planPrice = (float) ($user->membership_original_price ?? 0);
-        $amountDue = (float) ($user->membership_final_price ?? 0);
+        $durationMonths = (int) ($user->membership_duration_months ?: 1);
+        $planPrice = (float) ($user->membership_original_price ?: (($user->membershipPlan?->price ?? 0) * $durationMonths));
+        $amountDue = (float) ($user->membership_final_price ?: max(0, $planPrice - (float) ($user->membership_discount_amount ?? 0)));
+        $daysLeft = $user->membership_expires_at ? max(0, now()->startOfDay()->diffInDays($user->membership_expires_at->copy()->startOfDay(), false)) : null;
     @endphp
 
     <div class="container membership-page">
@@ -43,7 +45,8 @@
                 </span>
                 <span class="member-showcase-payment"><i class="bi bi-cash-coin"></i>Cash payment {{ ucfirst($user->cash_payment_status ?? 'pending') }}</span>
                 <span class="member-showcase-valid-label">Valid Until</span>
-                <strong>{{ $user->membership_expires_at?->format('M d, Y') ?? ($isPaymentReceived ? 'Not active' : 'After payment approval') }}</strong>
+                <strong>{{ $user->membership_expires_at?->format('d/m/Y') ?? ($isPaymentReceived ? 'Not active' : 'After payment approval') }}</strong>
+                @if ($isMembershipActive && $daysLeft !== null)<small>{{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left</small>@endif
             </div>
         </section>
 
@@ -57,7 +60,7 @@
         <section class="member-stat-grid mb-3" aria-label="Membership details">
             <article class="member-stat-card">
                 <span class="member-stat-icon"><i class="bi bi-calendar2-check"></i></span>
-                <div><small>Plan Purchased On</small><strong>{{ ($latestPurchase?->purchased_at ?? $user->membership_started_at)?->format('M d, Y') ?? 'Pending approval' }}</strong></div>
+                <div><small>Plan Purchased On</small><strong>{{ ($latestPurchase?->purchased_at ?? $user->membership_started_at)?->format('d/m/Y') ?? 'Pending approval' }}</strong></div>
             </article>
             <article class="member-stat-card">
                 <span class="member-stat-icon"><i class="bi bi-hourglass-split"></i></span>
@@ -125,7 +128,7 @@
         @if ($switchRequests->where('status', 'rejected')->isNotEmpty())
             <section class="member-rejected-requests mb-3" aria-label="Previous requests">
                 @foreach ($switchRequests->where('status', 'rejected')->take(2) as $switchRequest)
-                    <span><i class="bi bi-info-circle me-1"></i>{{ ucfirst($switchRequest->request_type) }} request for {{ $switchRequest->requested_plan_name }} was declined on {{ $switchRequest->created_at->format('M d, Y') }}.</span>
+                    <span><i class="bi bi-info-circle me-1"></i>{{ ucfirst($switchRequest->request_type) }} request for {{ $switchRequest->requested_plan_name }} was declined on {{ $switchRequest->created_at->format('d/m/Y') }}.</span>
                 @endforeach
             </section>
         @endif
@@ -170,8 +173,8 @@
                                 <tr>
                                     <td><span class="member-history-type">{{ ucfirst($record->event_type) }}</span></td>
                                     <td><strong>{{ $record->plan_name }}</strong></td>
-                                    <td>{{ $record->purchased_at?->format('M d, Y') }}</td>
-                                    <td>{{ $record->starts_at?->format('M d, Y') }} – {{ $record->expires_at?->format('M d, Y') ?? '—' }}</td>
+                                    <td>{{ $record->purchased_at?->format('d/m/Y') }}</td>
+                                    <td>{{ $record->starts_at?->format('d/m/Y') }} – {{ $record->expires_at?->format('d/m/Y') ?? '—' }}</td>
                                     <td>{{ $record->duration_months }} {{ \Illuminate\Support\Str::plural('month', $record->duration_months) }}</td>
                                     <td>₹{{ number_format((float) ($record->discount_amount ?? 0), 2) }}{{ $record->offer_title ? ' · '.$record->offer_title : '' }}</td>
                                     <td><strong>₹{{ number_format((float) ($record->final_price ?? 0), 2) }}</strong></td>
