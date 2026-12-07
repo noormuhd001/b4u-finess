@@ -7,7 +7,7 @@
         <div class="user-page-heading">
             <div>
                 <h1>Gym attendance</h1>
-                <p>Check in when you arrive and keep track of your gym visits.</p>
+                <p>Ask the front desk to confirm your arrival and keep track of your gym visits.</p>
             </div>
             <a class="btn btn-outline-secondary" href="{{ route('dashboard') }}"><i class="bi bi-arrow-left"></i> Dashboard</a>
         </div>
@@ -29,11 +29,8 @@
                             <p class="text-muted">You’re checked in for today. Have a great workout!</p>
                             <button class="btn btn-primary" type="button" disabled><i class="bi bi-check2-circle"></i> Checked in today</button>
                         @elseif ($canCheckIn)
-                            <p class="text-muted">Check in once per day when you arrive at the gym.</p>
-                            <form method="POST" action="{{ route('attendance.check-in') }}">
-                                @csrf
-                                <button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right"></i> Check in now</button>
-                            </form>
+                            <p class="text-muted">Show your membership at the front desk and staff will confirm your check-in.</p>
+                            <span class="state-badge"><i class="bi bi-person-check"></i> Front-desk check-in</span>
                         @else
                             <p class="text-muted mb-3">Your membership must be paid and current before you can check in.</p>
                             @if ($user->cash_payment_status !== 'received')
@@ -54,7 +51,7 @@
             <div class="card-body p-4">
                 <div class="dashboard-panel-title">
                     <div><h2>Visit history</h2><p>{{ number_format($attendance->total()) }} gym {{ \Illuminate\Support\Str::plural('visit', $attendance->total()) }} recorded</p></div>
-                    <span class="soft-badge"><i class="bi bi-calendar-check me-1"></i>{{ $attendance->total() }} visits</span>
+                    <span class="soft-badge"><i class="bi bi-calendar-check me-1"></i>{{ $attendance->total() }} {{ \Illuminate\Support\Str::plural('visit', $attendance->total()) }}</span>
                 </div>
                 @if ($attendance->isEmpty())
                     <div class="py-4 text-center">
@@ -69,7 +66,7 @@
                             <tbody>
                                 @foreach ($attendance as $record)
                                     <tr>
-                                        <td><strong>{{ $record->checked_in_at->format('l, M d, Y') }}</strong></td>
+                                        <td><strong>{{ $record->checked_in_at->format('l, d/m/Y') }}</strong></td>
                                         <td>{{ $record->checked_in_at->format('g:i A') }}</td>
                                         <td><span class="state-badge"><i class="bi bi-check-circle"></i> Checked in</span></td>
                                     </tr>

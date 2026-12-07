@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class UserManagementController extends Controller
 {
@@ -44,7 +45,7 @@ class UserManagementController extends Controller
         return view('admin.user-management.index', compact('users', 'counts', 'search', 'membershipPlans'));
     }
 
-    public function show(User $user)
+    public function show(Request $request, User $user)
     {
         if ((int) Auth::user()->role === 3) {
             abort_unless((int) $user->role === 0, 404);
@@ -59,6 +60,14 @@ class UserManagementController extends Controller
         $trainers = $canAssignTrainer ? Trainer::orderBy('name')->get() : collect();
         $lastAttendance = $user->attendanceRecords()->latest('checked_in_at')->first();
         $attendanceCount = $user->attendanceRecords()->count();
+        $attendanceFilters = $request->validate([
+            'attendance_from' => ['nullable', 'date'],
+            'attendance_to' => ['nullable', 'date', 'after_or_equal:attendance_from'],
+        ]);
+        $attendance = $user->attendanceRecords()
+            ->when(! empty($attendanceFilters['attendance_from']), fn ($query) => $query->whereDate('checked_in_at', '>=', $attendanceFilters['attendance_from']))
+            ->when(! empty($attendanceFilters['attendance_to']), fn ($query) => $query->whereDate('checked_in_at', '<=', $attendanceFilters['attendance_to']))
+            ->latest('checked_in_at')->paginate(10, ['*'], 'attendance_page')->withQueryString();
         $switchRequests = $user->membershipSwitchRequests()->with(['requestedPlan', 'reviewer'])->latest()->get();
         $membershipHistory = $user->membershipHistory()->latest('purchased_at')->latest('id')->get();
         $progress = $user->progress()
@@ -66,7 +75,44 @@ class UserManagementController extends Controller
             ->latest('workout_on')
             ->paginate(10);
 
-        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'attendanceCount', 'canAssignTrainer', 'trainers', 'switchRequests', 'membershipHistory'));
+        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'attendanceCount', 'attendance', 'attendanceFilters', 'canAssignTrainer', 'trainers', 'switchRequests', 'membershipHistory'));
+    }
+
+    public function exportAttendancePdf(Request $request, User $user)
+    {
+        abort_unless((int) $user->role === 0, 404);
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        $records = $user->attendanceRecords()
+            ->when(! empty($filters['from']), fn ($query) => $query->whereDate('checked_in_at', '>=', $filters['from']))
+            ->when(! empty($filters['to']), fn ($query) => $query->whereDate('checked_in_at', '<=', $filters['to']))
+            ->orderBy('checked_in_at')->get();
+
+        return Pdf::loadView('admin.reports.member-attendance-pdf', [
+            'user' => $user,
+            'records' => $records,
+            'from' => $filters['from'] ?? null,
+            'to' => $filters['to'] ?? null,
+        ])->download('attendance-'.$user->id.'.pdf');
+    }
+
+    public function frontDeskCheckIn(User $user)
+    {
+        abort_unless((int) Auth::user()->role === 3 && (int) $user->role === 0, 403);
+        $result = DB::transaction(function () use ($user) {
+            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+            if (! $lockedUser->hasActiveMembership()) return 'inactive';
+            if ($lockedUser->attendanceRecords()->whereDate('check_in_date', today())->exists()) return 'already';
+            $lockedUser->attendanceRecords()->create(['check_in_date' => today(), 'checked_in_at' => now()]);
+            return 'checked';
+        });
+        return back()->with($result === 'checked' ? 'success' : 'error', match ($result) {
+            'checked' => 'Member checked in successfully.',
+            'already' => 'This member is already checked in today.',
+            default => 'Check-in requires an active paid membership.',
+        });
     }
 
     public function assignTrainer(Request $request, User $user)

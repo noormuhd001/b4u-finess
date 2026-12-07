@@ -3,13 +3,7 @@
 use App\Http\Controllers\API\ApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('/')->group(function () {
-
-    Route::post('/login',[ApiController::class,'login']);
-    Route::get('/get-all-workouts', [ApiController::class, 'index']);
-    Route::get('/get-dashboard-details', [ApiController::class, 'dashboardDetails']);
-    Route::post('/store-workout', [ApiController::class, 'store']);
-    Route::post('/destroy-workout/{id}', [ApiController::class, 'destroy']);
-    Route::get('/get-all-users', [ApiController::class, 'getAllUsers']);
-    Route::post('/user-update-status/{id}',[ApiController::class,'userUpdateStatus']);
-});
+// Public read-only endpoints. Account data and all mutations stay behind the
+// authenticated admin/member web routes.
+Route::get('/get-all-workouts', [ApiController::class, 'index'])->middleware('throttle:60,1');
+Route::get('/get-dashboard-details', [ApiController::class, 'dashboardDetails'])->middleware('throttle:60,1');

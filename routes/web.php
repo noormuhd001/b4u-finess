@@ -14,7 +14,6 @@ use App\Http\Controllers\MembershipController;
 use App\Models\MembershipPlan;
 use Illuminate\Support\Facades\Route;
 
-include 'api.php';
 Route::get('/', function () {
     $membershipPlans = MembershipPlan::query()
         ->where('is_active', true)
@@ -29,33 +28,29 @@ Route::get('/login', function () {
 })->name('login');
 
 Route::get('/about-us', [AboutUsController::class, 'index'])->name('about-us');
-Route::post('/membership/quote', [MembershipCheckoutController::class, 'quote'])->name('membership.quote');
+Route::post('/membership/quote', [MembershipCheckoutController::class, 'quote'])->middleware('throttle:30,1')->name('membership.quote');
 
-Route::post('login', [AuthController::class, 'login'])->name('login.post');
+Route::post('login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.post');
 Route::get('signup', [AuthController::class, 'signUp'])->name('signUp');
-Route::post('signup.post', [AuthController::class, 'register'])->name('register');
+Route::post('signup.post', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
 Route::get('verify-registration', [AuthController::class, 'showRegistrationVerification'])->name('registration.verify');
 Route::post('verify-registration', [AuthController::class, 'verifyRegistration'])->middleware('throttle:5,1')->name('registration.verify.submit');
 Route::post('verify-registration/resend', [AuthController::class, 'resendRegistrationOtp'])->middleware('throttle:3,10')->name('registration.verify.resend');
 Route::get('forgot-password', [AuthController::class, 'forgotPassword'])->name('forgotPassword');
-Route::post('send-otp', [AuthController::class, 'sendOtp'])->name('sendOtp');
-Route::get('reset-password/{token}', [AuthController::class, 'resetPassword'])->name('resetPassword');
-Route::post('update-password', [AuthController::class, 'updatePassword'])->name('updatePassword');
+Route::post('send-otp', [AuthController::class, 'sendOtp'])->middleware('throttle:3,10')->name('sendOtp');
+Route::get('reset-password/{token}', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('resetPassword');
+Route::post('update-password', [AuthController::class, 'updatePassword'])->middleware('throttle:5,1')->name('updatePassword');
 Route::get('privacy-policy', [AuthController::class, 'privacyPolicy'])->name('privacyPolicy');
 Route::get('terms-and-conditions', [AuthController::class, 'termsAndConditions'])->name('termsAndConditions');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 include __DIR__ . '/admin.php';
 include __DIR__ . '/trainer.php';
-Route::prefix('')->middleware('auth', 'activeUser', 'memberAccount', 'preventHistory')->group(function () {
+Route::prefix('')->middleware('auth', 'auth.session', 'activeUser', 'memberAccount', 'preventHistory')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('activeMembership')->name('attendance.index');
     Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
-    Route::post('/membership/switch-request', [MembershipController::class, 'requestSwitch'])->name('membership.switch-request');
-    Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])
-        ->middleware('activeMembership')
-        ->middleware('throttle:3,1')
-        ->name('attendance.check-in');
+    Route::post('/membership/switch-request', [MembershipController::class, 'requestSwitch'])->middleware('throttle:5,1')->name('membership.switch-request');
     Route::get('/workout', [WorkoutController::class, 'index'])->middleware('activeMembership')->name('workout');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings');
 
@@ -66,7 +61,7 @@ Route::prefix('')->middleware('auth', 'activeUser', 'memberAccount', 'preventHis
 
     Route::prefix('progress')->name('progress.')->middleware('activeMembership')->group(function () {
         Route::get('/', [ProgressController::class, 'index'])->name('index');
-        Route::post('/store', [ProgressController::class, 'store'])->name('store');
+        Route::post('/store', [ProgressController::class, 'store'])->middleware('throttle:30,1')->name('store');
         Route::get('/track', [ProgressController::class, 'track'])->name('track');
         Route::get('/track/{progress}', [ProgressController::class, 'trackDetailById'])->name('trackDetailById');
         Route::get('/export', [ProgressController::class, 'export'])->name('export');
@@ -75,6 +70,6 @@ Route::prefix('')->middleware('auth', 'activeUser', 'memberAccount', 'preventHis
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/', [UserProfileController::class, 'index'])->name('index');
         Route::post('/update', [UserProfileController::class, 'update'])->name('update');
-        Route::post('/password', PasswordUpdateController::class)->name('password.update');
+        Route::post('/password', PasswordUpdateController::class)->middleware('throttle:5,1')->name('password.update');
     });
 });

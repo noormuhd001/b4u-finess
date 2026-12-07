@@ -26,6 +26,9 @@ class AdminMiddleware
         }
 
         $frontDeskReadRoutes = ['admin.dashboard', 'admin.attendance.index', 'admin.renewals.index', 'admin.user-management.index', 'admin.user-management.show'];
+        if ((int) $user->role === 3 && $request->isMethod('post') && $request->routeIs('admin.user-management.check-in')) {
+            return $next($request);
+        }
         if ((int) $user->role === 3 && $request->isMethod('get') && $request->routeIs(...$frontDeskReadRoutes)) {
             return $next($request);
         }

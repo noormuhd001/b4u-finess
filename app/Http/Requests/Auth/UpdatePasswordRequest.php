@@ -22,7 +22,7 @@ class UpdatePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => 'required|string',
+            'token' => ['required', 'string', 'max:100'],
             'password' => [
                 'required',
                 'string',

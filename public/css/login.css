@@ -683,3 +683,64 @@ body.auth-page {
         min-height: 170px;
     }
 }
+
+@media (max-width: 767.98px) {
+    .login-container .login-wrapper {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 100vh;
+    }
+
+    .login-container .login-right {
+        display: block;
+        order: 0;
+        flex: 0 0 175px;
+        min-height: 175px;
+    }
+
+    .login-container .login-right::after {
+        background: linear-gradient(0deg, rgba(12, 25, 19, .78), rgba(12, 25, 19, .05) 85%);
+    }
+
+    .login-container .login-left {
+        order: 1;
+        flex: 1 0 auto;
+        align-items: flex-start;
+        padding: 24px 24px 30px;
+    }
+
+    .login-container .login-card {
+        width: 100%;
+        max-width: 390px;
+        margin: 0 auto;
+    }
+
+    .login-container .auth-home-link {
+        margin-bottom: 18px;
+    }
+
+    .login-container .auth-brand {
+        margin-bottom: 22px;
+    }
+
+    .login-container .auth-heading {
+        margin-bottom: 20px;
+    }
+
+    .login-container .auth-visual-copy {
+        right: 20px;
+        bottom: 16px;
+        left: 20px;
+    }
+
+    .login-container .auth-visual-copy span {
+        font-size: 9px;
+    }
+
+    .login-container .auth-visual-copy h2 {
+        max-width: 320px;
+        margin: 7px 0 0;
+        font-size: 23px;
+    }
+}

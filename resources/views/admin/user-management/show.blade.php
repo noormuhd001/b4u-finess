@@ -228,6 +228,33 @@
         </div>
     @endif
 
+    <section class="admin-card mb-4">
+        <div class="admin-card-header">
+            <div><h2>Attendance history</h2><p>{{ number_format($attendance->total()) }} visits in the selected date range.</p></div>
+            <form method="GET" action="{{ route('admin.user-management.attendance.pdf', $user) }}" class="d-flex flex-wrap align-items-end gap-2">
+                <div><label class="admin-form-label" for="attendance-pdf-from">From</label><input class="form-control admin-form-control" id="attendance-pdf-from" name="from" type="date" value="{{ $attendanceFilters['attendance_from'] ?? '' }}"></div>
+                <div><label class="admin-form-label" for="attendance-pdf-to">To</label><input class="form-control admin-form-control" id="attendance-pdf-to" name="to" type="date" value="{{ $attendanceFilters['attendance_to'] ?? '' }}"></div>
+                <button class="admin-btn" type="submit"><i class="bi bi-file-earmark-pdf"></i> Export PDF</button>
+            </form>
+        </div>
+        <form method="GET" action="{{ route('admin.user-management.show', $user) }}" class="row align-items-end g-2 px-3 pb-3">
+            <div class="col-sm-4"><label class="admin-form-label" for="attendance-filter-from">Filter from</label><input class="form-control admin-form-control" id="attendance-filter-from" name="attendance_from" type="date" value="{{ $attendanceFilters['attendance_from'] ?? '' }}"></div>
+            <div class="col-sm-4"><label class="admin-form-label" for="attendance-filter-to">Filter to</label><input class="form-control admin-form-control" id="attendance-filter-to" name="attendance_to" type="date" value="{{ $attendanceFilters['attendance_to'] ?? '' }}"></div>
+            <div class="col-sm-4 d-flex gap-2"><button class="admin-btn" type="submit"><i class="bi bi-funnel"></i> Filter dates</button><a class="admin-btn admin-btn-light" href="{{ route('admin.user-management.show', $user) }}">Clear</a></div>
+        </form>
+        <div class="table-responsive"><table class="table admin-table">
+            <thead><tr><th>Date</th><th>Check-in time</th></tr></thead>
+            <tbody>
+                @forelse ($attendance as $visit)
+                    <tr><td>{{ $visit->checked_in_at->format('d/m/Y') }}</td><td>{{ $visit->checked_in_at->format('g:i A') }}</td></tr>
+                @empty
+                    <tr><td colspan="2" class="table-empty">No attendance records found for this date range.</td></tr>
+                @endforelse
+            </tbody>
+        </table></div>
+        @if ($attendance->hasPages())<div class="admin-pagination">{{ $attendance->links('pagination.admin') }}</div>@endif
+    </section>
+
     <section class="admin-card">
         <div class="admin-card-header">
             <div>
