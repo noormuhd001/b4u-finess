@@ -29,8 +29,11 @@
                             <p class="text-muted">You’re checked in for today. Have a great workout!</p>
                             <button class="btn btn-primary" type="button" disabled><i class="bi bi-check2-circle"></i> Checked in today</button>
                         @elseif ($canCheckIn)
-                            <p class="text-muted">Show your membership at the front desk and staff will confirm your check-in.</p>
-                            <span class="state-badge"><i class="bi bi-person-check"></i> Front-desk check-in</span>
+                            <p class="text-muted">Check in when you arrive. Logging a workout today also checks you in automatically.</p>
+                            <form method="POST" action="{{ route('attendance.check-in') }}">
+                                @csrf
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-person-check"></i> Check in now</button>
+                            </form>
                         @else
                             <p class="text-muted mb-3">Your membership must be paid and current before you can check in.</p>
                             @if ($user->cash_payment_status !== 'received')

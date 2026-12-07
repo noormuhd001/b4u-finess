@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Progress;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProgressStoreRequest;
 use App\Models\Badges;
+use App\Models\AttendanceRecord;
 use App\Models\Progress;
 use App\Models\ProgressLog;
 use App\Models\User;
@@ -59,7 +60,8 @@ class ProgressController extends Controller
             $userId = Auth::id();
             $validated = $request->validated();
 
-            $earnedBadges = DB::transaction(function () use ($validated, $userId) {
+            [$earnedBadges, $autoCheckedIn] = DB::transaction(function () use ($validated, $userId) {
+                User::query()->lockForUpdate()->findOrFail($userId);
                 $progress = Progress::where('user_id', $userId)
                     ->whereDate('workout_on', $validated['workout_on'])
                     ->lockForUpdate()
@@ -100,21 +102,38 @@ class ProgressController extends Controller
 
                 $progress->update(['avg_kcal_burned' => $totalKcal]);
 
-                return $this->checkAndAssignBadges(
+                $earnedBadges = $this->checkAndAssignBadges(
                     $userId,
                     $validated['workouts_completed'],
                     $validated['workout_on']
                 );
+
+                $workoutDate = Carbon::parse($validated['workout_on'])->toDateString();
+                $autoCheckedIn = false;
+                if ($workoutDate === Carbon::today()->toDateString()
+                    && ! AttendanceRecord::where('user_id', $userId)->whereDate('check_in_date', $workoutDate)->exists()) {
+                    AttendanceRecord::create([
+                        'user_id' => $userId,
+                        'check_in_date' => $workoutDate,
+                        'checked_in_at' => now(),
+                    ]);
+                    $autoCheckedIn = true;
+                }
+
+                return [$earnedBadges, $autoCheckedIn];
             });
 
+            $successMessage = $autoCheckedIn
+                ? 'Workout added successfully and you are checked in for today!'
+                : 'Workout added successfully!';
             if ($earnedBadges->isNotEmpty()) {
                 return redirect()->route('progress.index')->with([
-                    'success' => 'Workout added successfully!',
+                    'success' => $successMessage,
                     'earned_badges' => $earnedBadges,
                 ]);
             }
 
-            return redirect()->route('progress.index')->with('success', 'Workout added successfully!');
+            return redirect()->route('progress.index')->with('success', $successMessage);
         } catch (\Exception $e) {
             report($e);
             return back()->with('error', 'Something went wrong: ' . $e->getMessage());

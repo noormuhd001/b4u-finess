@@ -49,6 +49,7 @@ include __DIR__ . '/trainer.php';
 Route::prefix('')->middleware('auth', 'auth.session', 'activeUser', 'memberAccount', 'preventHistory')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('activeMembership')->name('attendance.index');
+    Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->middleware(['activeMembership', 'throttle:10,1'])->name('attendance.check-in');
     Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
     Route::post('/membership/switch-request', [MembershipController::class, 'requestSwitch'])->middleware('throttle:5,1')->name('membership.switch-request');
     Route::get('/workout', [WorkoutController::class, 'index'])->middleware('activeMembership')->name('workout');
