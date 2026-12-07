@@ -59,6 +59,7 @@ class UserManagementController extends Controller
         $canAssignTrainer = $user->canBeAssignedTrainer();
         $trainers = $canAssignTrainer ? Trainer::orderBy('name')->get() : collect();
         $lastAttendance = $user->attendanceRecords()->latest('checked_in_at')->first();
+        $checkedInToday = $user->attendanceRecords()->whereDate('check_in_date', today())->exists();
         $attendanceCount = $user->attendanceRecords()->count();
         $attendanceFilters = $request->validate([
             'attendance_from' => ['nullable', 'date'],
@@ -75,7 +76,7 @@ class UserManagementController extends Controller
             ->latest('workout_on')
             ->paginate(10);
 
-        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'attendanceCount', 'attendance', 'attendanceFilters', 'canAssignTrainer', 'trainers', 'switchRequests', 'membershipHistory'));
+        return view('admin.user-management.show', compact('user', 'progress', 'lastAttendance', 'checkedInToday', 'attendanceCount', 'attendance', 'attendanceFilters', 'canAssignTrainer', 'trainers', 'switchRequests', 'membershipHistory'));
     }
 
     public function exportAttendancePdf(Request $request, User $user)
@@ -100,7 +101,7 @@ class UserManagementController extends Controller
 
     public function frontDeskCheckIn(User $user)
     {
-        abort_unless((int) Auth::user()->role === 3 && (int) $user->role === 0, 403);
+        abort_unless(in_array((int) Auth::user()->role, [1, 3], true) && (int) $user->role === 0, 403);
         $result = DB::transaction(function () use ($user) {
             $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
             if (! $lockedUser->hasActiveMembership()) return 'inactive';

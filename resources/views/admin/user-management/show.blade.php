@@ -10,6 +10,18 @@
             <p>Account details and activity history for this user.</p>
         </div>
         <div class="page-heading-actions">
+            @if ((int) $user->role === 0)
+                @if ($checkedInToday)
+                    <span class="state-badge"><i class="bi bi-check-circle"></i> Checked in today</span>
+                @elseif ($user->hasActiveMembership())
+                    <form method="POST" action="{{ route('admin.user-management.check-in', $user) }}">
+                        @csrf
+                        <button class="admin-btn" type="submit"><i class="bi bi-box-arrow-in-right"></i> Confirm check-in</button>
+                    </form>
+                @else
+                    <span class="state-badge inactive">Check-in unavailable</span>
+                @endif
+            @endif
             @if ((int) Auth::user()->role === 1 && $user->id !== Auth::id())
                 <form method="POST" action="{{ route('admin.user-management.status', $user) }}" data-confirm-title="{{ $user->status ? 'Pause account' : 'Resume account' }}" data-confirm-message="{{ $user->status ? 'Pause' : 'Resume' }} {{ $user->name }}'s account? Paused accounts cannot sign in." data-confirm-label="{{ $user->status ? 'Pause account' : 'Resume account' }}">
                     @csrf @method('PATCH')<input type="hidden" name="status" value="{{ $user->status ? 0 : 1 }}">
